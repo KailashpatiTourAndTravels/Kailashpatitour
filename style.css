@@ -1885,7 +1885,7 @@ h1,h2,.section-header h2,.hero h1{font-family:var(--font-display);font-weight:40
 .section{padding:clamp(64px,9vw,110px) 0;position:relative}
 
 /* Aurora mesh accents on light sections */
-.vehicles-section,.pricing-section,.about-section{background:
+.vehicles-section,.about-section{background:
   radial-gradient(560px 300px at 8% -4%,rgba(56,189,248,.14),transparent 60%),
   radial-gradient(620px 340px at 96% 6%,rgba(249,115,22,.13),transparent 60%),var(--offwhite)}
 .services-section,.contact-section{background:
@@ -2017,3 +2017,10 @@ footer{background:linear-gradient(160deg,#071627,#0B2A4A 60%,#431407)}
 .urbania-dots span{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.55);transition:all .3s ease}
 .urbania-dots span.active{width:24px;background:#f97316}
 @media(prefers-reduced-motion:reduce){.urbania-slider img{transition:none;transform:none}}
+
+/* Contrast fixes (2027-01-02, user-reported) */
+.destination-hero{border-radius:28px;padding:2.2rem 1.4rem}
+.destination-hero h2{color:#fff}
+.destination-hero p{color:rgba(255,255,255,.82)}
+.destination-hero .section-tag{background:rgba(245,158,11,.16);color:#FCD34D;border-color:rgba(245,158,11,.45)}
+.pricing-section{background:radial-gradient(700px 380px at 12% 0%,rgba(2,132,199,.35),transparent 60%),radial-gradient(640px 360px at 92% 100%,rgba(234,88,12,.30),transparent 60%),var(--gradient-dark)}
