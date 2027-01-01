@@ -2005,3 +2005,6 @@ footer{background:linear-gradient(160deg,#071627,#0B2A4A 60%,#431407)}
 .google-rating-text small{opacity:.65}
 .google-rating-cta{margin-left:auto;font-weight:700;color:#2563eb;white-space:nowrap}
 @media(max-width:560px){.google-rating-badge{gap:.7rem;padding:.85rem 1rem}.google-rating-cta{display:none}.google-rating-main strong{font-size:1.3rem}}
+.google-review-ask{text-align:center;margin:-1rem auto 2rem;opacity:.9}
+.google-review-ask a{font-weight:700;color:#fbbf24;text-decoration:none}
+.google-review-ask a:hover{text-decoration:underline}
