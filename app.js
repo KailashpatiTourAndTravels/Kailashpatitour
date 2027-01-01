@@ -361,10 +361,10 @@ const translations = {
     'c-hours':      'Working Hours',
     'c-hours-val':  '24 Hours, 7 Days a Week',
     'form-h3':      'Send Booking Request',
-    'ph-name':      'Your Name',
-    'ph-phone':     'Your Phone Number',
-    'ph-pickup':    'From (Pickup Location)',
-    'ph-drop':      'To (Drop Location)',
+    'ph-name':      'Your Name *',
+    'ph-phone':     'Your Phone Number *',
+    'ph-pickup':    'From (Pickup Location) *',
+    'ph-drop':      'To (Drop Location) *',
     'ph-v1':        '4-Wheeler Sedan',
     'ph-v2':        'Force Urbania 17-Seater',
     'ph-v3':        'Custom Group Tour',
@@ -590,10 +590,10 @@ const translations = {
     'c-hours':      'कार्य समय',
     'c-hours-val':  '24 घंटे, सप्ताह के 7 दिन',
     'form-h3':      'बुकिंग अनुरोध भेजें',
-    'ph-name':      'आपका नाम',
-    'ph-phone':     'आपका फोन नंबर',
-    'ph-pickup':    'यहाँ से (पिकअप स्थान)',
-    'ph-drop':      'यहाँ तक (ड्रॉप स्थान)',
+    'ph-name':      'आपका नाम *',
+    'ph-phone':     'आपका फोन नंबर *',
+    'ph-pickup':    'यहाँ से (पिकअप स्थान) *',
+    'ph-drop':      'यहाँ तक (ड्रॉप स्थान) *',
     'ph-v1':        '4-व्हीलर सेडान',
     'ph-v2':        'फोर्स अर्बानिया 17-सीटर',
     'ph-v3':        'कस्टम ग्रुप टूर',
@@ -828,6 +828,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── CONTACT FORM — SECURED ────────────────────────────
   const contactForm = document.getElementById('contact-form');
   if (contactForm) {
+    // Send button stays disabled (grey) until every required field is filled
+    const sendBtn = contactForm.querySelector('button[type="submit"]');
+    const refreshSendBtn = () => { if (sendBtn) sendBtn.disabled = !contactForm.checkValidity(); };
+    contactForm.addEventListener('input', refreshSendBtn);
+    contactForm.addEventListener('change', refreshSendBtn);
+    refreshSendBtn();
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
 

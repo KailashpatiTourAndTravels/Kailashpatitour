@@ -179,11 +179,10 @@
       <a href="tel:+919135839746" class="btn btn-hero-call"><i class="fas fa-phone-alt" aria-hidden="true"></i><span data-i18n="hero-btn-call">Call to Book</span></a>
     </div>
   </div>
-  <a id="dham-tour-promo" href="https://www.kaliashpatitourandtravels.com/baidyanath-dham-taxi" target="_blank" rel="noopener noreferrer" aria-label="Baidyanath Dham Taxi — Book Baidyanath Dham Tour">
+  <a id="dham-tour-promo" href="/baidyanath-dham-taxi" aria-label="Baidyanath Dham Taxi — Book Baidyanath Dham Tour">
     <span class="dham-tour-photo">
-      <img src="/images/baidyanath_dham.jpg" alt="Baba Baidyanath Dham temple, Deoghar" loading="lazy" width="1600" height="900" />
+      <img src="/images/baidyanath-temple-own.webp" alt="Baba Baidyanath Dham temple, Deoghar" loading="lazy" width="1600" height="900" />
       <span class="dham-tour-icon" aria-hidden="true"><i class="fas fa-place-of-worship"></i></span>
-      <span class="dham-tour-credit">Photo: Pinakpani · CC BY 4.0</span>
     </span>
     <span class="dham-tour-copy">
       <strong class="dham-tour-title">Baidyanath Dham Taxi</strong>
@@ -726,19 +725,19 @@
       <form class="contact-form" id="contact-form">
         <h3 data-i18n="form-h3">Send Booking Request</h3>
         <div class="form-row">
-          <input type="text" id="cf-name" data-i18n-placeholder="ph-name" placeholder="Your Name" required />
-          <input type="tel" id="cf-phone" data-i18n-placeholder="ph-phone" placeholder="Your Phone Number" required />
+          <input type="text" id="cf-name" data-i18n-placeholder="ph-name" placeholder="Your Name *" required />
+          <input type="tel" id="cf-phone" data-i18n-placeholder="ph-phone" placeholder="Your Phone Number *" required />
         </div>
-        <input type="text" id="cf-from" data-i18n-placeholder="ph-pickup" placeholder="From (Pickup Location)" required />
-        <input type="text" id="cf-to" data-i18n-placeholder="ph-drop" placeholder="To (Drop Location)" required />
+        <input type="text" id="cf-from" data-i18n-placeholder="ph-pickup" placeholder="From (Pickup Location) *" required />
+        <input type="text" id="cf-to" data-i18n-placeholder="ph-drop" placeholder="To (Drop Location) *" required />
         <div class="form-row">
-          <input type="date" id="cf-date" required />
-          <select id="cf-vehicle">
+          <label class="cf-label">Travel Date <span>*</span><input type="date" id="cf-date" required /></label>
+          <label class="cf-label">Vehicle <span>*</span><select id="cf-vehicle" required>
             <option value="" data-i18n="opt-select">Select Vehicle</option>
             <option data-i18n="ph-v1">4-Wheeler Sedan</option>
             <option data-i18n="ph-v2">Force Urbania 17-Seater</option>
             <option data-i18n="ph-v3">Custom Group Tour</option>
-          </select>
+          </select></label>
         </div>
         <textarea id="cf-notes" data-i18n-placeholder="ph-notes" placeholder="Additional details or special requirements..."></textarea>
         <!-- Honeypot anti-spam hidden field -->
@@ -812,7 +811,7 @@
       </div>
     </div>
   </div>
-  <p class="site-version">Version v2.1.3</p>
+  <p class="site-version">Version v2.1.4</p>
 </footer>
 
 <!-- ===== MOBILE CTA BAR ===== -->
