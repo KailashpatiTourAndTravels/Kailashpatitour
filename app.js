@@ -971,3 +971,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }, 4000);
 })();
+
+
+// Urbania auto slider: cycles the 3 real photos, pauses on hover/touch
+(function(){
+  var box=document.getElementById('urbania-slider'); if(!box) return;
+  var imgs=box.querySelectorAll('img'), dots=box.querySelectorAll('.urbania-dots span'), i=0, timer=null;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(n){ i=(n+imgs.length)%imgs.length;
+    imgs.forEach(function(im,k){im.classList.toggle('active',k===i);});
+    dots.forEach(function(d,k){d.classList.toggle('active',k===i);});
+  }
+  function start(){ if(reduce||timer) return; timer=setInterval(function(){show(i+1);},3000); }
+  function stop(){ clearInterval(timer); timer=null; }
+  box.addEventListener('mouseenter',stop); box.addEventListener('mouseleave',start);
+  var sx=null;
+  box.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;stop();},{passive:true});
+  box.addEventListener('touchend',function(e){ if(sx===null)return; var dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>40) show(i+(dx<0?1:-1)); sx=null; start(); },{passive:true});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(en){ en[0].isIntersecting?start():stop(); },{threshold:.25}).observe(box);
+  } else start();
+})();

@@ -26,11 +26,11 @@
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
   <!-- ======================================= -->
 
-  <link rel="stylesheet" href="style.css?v=20270102-1" />
-  <link rel="preload" as="image" href="images/hero_van.jpg" fetchpriority="high" />
+  <link rel="stylesheet" href="style.css?v=20270102-2" />
+  <link rel="preload" as="image" href="images/urbania-front.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Calistoga&family=Poppins:wght@300;400;500;600;700;800;900&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Calistoga&family=Poppins:wght@400;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
 <body>
@@ -299,7 +299,12 @@
       </article>
       <article class="vehicle-card" data-vehicle-card="urbania">
         <div class="vehicle-img-wrap">
-          <img src="images/hero_van.jpg" alt="Force passenger van on a scenic road" loading="lazy" width="1360" height="768" />
+          <div class="urbania-slider" id="urbania-slider" aria-label="Force Urbania photos">
+            <img src="images/urbania-front.webp" alt="Kailashpati Tour and Travels Force Urbania front view" width="1280" height="800" class="active">
+            <img src="images/urbania-side.webp" alt="Force Urbania 17-seater side view" width="1280" height="800" loading="lazy">
+            <img src="images/urbania-interior.webp" alt="Force Urbania luxury push-back seats interior" width="1280" height="800" loading="lazy">
+            <div class="urbania-dots" aria-hidden="true"><span class="active"></span><span></span><span></span></div>
+          </div>
         </div>
         <div class="vehicle-info">
           <h3 data-i18n="urbania-h3">Force Urbania</h3>
@@ -823,8 +828,8 @@
   </a>
 </div>
 
-<script src="enquiry.js"></script>
-<script src="app.js?v=20261031-2" charset="utf-8"></script>
+<script src="enquiry.js" defer></script>
+<script src="app.js?v=20270102-1" charset="utf-8" defer></script>
 <script src="reviews.js" defer></script>
 </body>
 </html>
