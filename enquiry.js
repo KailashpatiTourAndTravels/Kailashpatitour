@@ -202,6 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
       note.className = 'field-help';
       note.textContent = 'Tap the button to open WhatsApp with your trip details ready — just press Send there and our team will confirm your booking faster.';
       status.append(note, confirm);
+      confirm.scrollIntoView({behavior:'smooth',block:'center'});
       submitButton.disabled = true;
     } catch (error) {
       status.className = 'enquiry-status error';
