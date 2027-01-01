@@ -1987,3 +1987,8 @@ footer{background:linear-gradient(160deg,#071627,#0B2A4A 60%,#431407)}
   .hero h1{font-size:clamp(2rem,9.5vw,2.6rem);max-width:64%}
   .hero-sub{max-width:62%}
 }
+
+/* WhatsApp one-tap booking confirmation (enquiry success) */
+.whatsapp-confirm{display:inline-flex;align-items:center;gap:.5rem;margin-top:.75rem;padding:.9rem 1.6rem;font-size:1.05rem;font-weight:700;border-radius:999px;background:linear-gradient(135deg,#25d366,#128c4a);color:#fff!important;box-shadow:0 10px 24px rgba(18,140,74,.35);transition:transform .2s ease,box-shadow .2s ease}
+.whatsapp-confirm:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(18,140,74,.45)}
+.site-version{text-align:center;font-size:.78rem;letter-spacing:.08em;opacity:.65;margin:0;padding:.6rem 0 1rem;color:inherit}
