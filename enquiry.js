@@ -180,23 +180,28 @@ document.addEventListener('DOMContentLoaded', () => {
       submitted = true;
       status.className = 'enquiry-status success';
       status.textContent = `Thank you for choosing Kailashpati Tour & Travels! Your travel enquiry has been submitted successfully. Our team will contact you to discuss your trip details and quotation. Reference: ${result.reference}.`;
-      if (result.notificationStatus !== 'sent' && result.whatsappFallbackUrl) {
-        const fallback = document.createElement('a');
-        fallback.className = 'btn btn-whatsapp fallback-whatsapp';
-        fallback.href = result.whatsappFallbackUrl;
-        fallback.target = '_blank';
-        fallback.rel = 'noopener noreferrer';
-        fallback.textContent = 'Send enquiry to our WhatsApp';
-        const note = document.createElement('p');
-        note.className = 'field-help';
-        note.textContent = 'Your enquiry is saved. This will open WhatsApp with a message to our team; press Send in WhatsApp to deliver it.';
-        status.append(note, fallback);
-      } else if (result.notificationStatus !== 'sent') {
-        const note = document.createElement('p');
-        note.className = 'field-help';
-        note.textContent = 'Your enquiry is saved. Our team notification is not configured yet.';
-        status.append(note);
-      }
+      // Always offer one-tap WhatsApp confirmation with the full trip summary,
+      // so the customer can confirm instantly instead of waiting for a callback.
+      const summary = [
+        '🙏 Hello Kailashpati Tour & Travels, I just submitted a travel enquiry.',
+        `🧾 Reference: ${result.reference}`,
+        `👤 Name: ${payload.name}`,
+        `📍 Destination: ${place.name}, ${payload.state}`,
+        `📅 Dates: ${payload.startDate} to ${payload.endDate}`,
+        payload.travellers ? `👥 Travellers: ${payload.travellers}` : null,
+        payload.requirements ? `📝 Requirements: ${payload.requirements}` : null,
+        '✅ Please confirm my booking and share the quotation.'
+      ].filter(Boolean).join('\n');
+      const confirm = document.createElement('a');
+      confirm.className = 'btn btn-whatsapp fallback-whatsapp whatsapp-confirm';
+      confirm.href = result.whatsappFallbackUrl || `https://wa.me/919973513731?text=${encodeURIComponent(summary)}`;
+      confirm.target = '_blank';
+      confirm.rel = 'noopener noreferrer';
+      confirm.textContent = 'Confirm on WhatsApp';
+      const note = document.createElement('p');
+      note.className = 'field-help';
+      note.textContent = 'Tap the button to open WhatsApp with your trip details ready — just press Send there and our team will confirm your booking faster.';
+      status.append(note, confirm);
       submitButton.disabled = true;
     } catch (error) {
       status.className = 'enquiry-status error';
