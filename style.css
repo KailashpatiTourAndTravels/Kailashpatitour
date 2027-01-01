@@ -2210,3 +2210,31 @@ footer{background:linear-gradient(160deg,#071627,#0B2A4A 60%,#431407)}
   .review-form-intro h3{font-size:1.55rem}
   .review-benefits{gap:9px}
 }
+
+/* Gap asal fix (2027-01-02) */
+@media (max-width:760px){
+  .form-field-grid{gap:8px !important}
+  .form-field{gap:3px !important;margin-bottom:0 !important}
+  .form-field input,.form-field select,.enquiry-step input,.enquiry-step select{
+    height:42px !important;min-height:42px !important;padding:8px 11px !important}
+  .form-field textarea{min-height:54px !important}
+  .form-field > span{font-size:.84rem;line-height:1.25}
+  .form-field > span small{display:inline !important;font-size:.78rem}
+  .form-field small{margin-top:1px !important}
+  .enquiry-step{padding:8px 2px !important}
+}
+
+/* Premium travellers dropdown (2027-01-02) */
+.travellers-dropdown{position:relative}
+.travellers-btn{width:100%;height:42px;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border:1px solid #dcdedc;border-radius:12px;background:linear-gradient(180deg,#fff,#FFF9F1);font:inherit;font-weight:600;color:#24344a;cursor:pointer;box-shadow:0 4px 14px rgba(15,35,66,.06)}
+.travellers-btn:focus-visible{outline:3px solid rgba(234,88,12,.25);border-color:#EA580C}
+.travellers-arrow{color:#EA580C;font-size:1rem;transition:transform .25s}
+.travellers-dropdown.open .travellers-arrow{transform:rotate(180deg)}
+.travellers-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:#fff;border:1px solid #EDE6DA;border-radius:16px;box-shadow:0 22px 44px rgba(15,35,66,.20);padding:10px;max-height:264px;overflow:auto;animation:ddPop .22s ease}
+@keyframes ddPop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.travellers-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.travellers-option{height:40px;border:1px solid #EDE6DA;border-radius:11px;background:#FFFBF5;font:inherit;font-weight:700;color:#24344a;cursor:pointer}
+.travellers-option:hover,.travellers-option.selected{background:linear-gradient(135deg,#FB923C,#EA580C);color:#fff;border-color:#EA580C}
+.travellers-other-option{width:100%;height:42px;margin-top:8px;border:1px dashed #EA580C;border-radius:11px;background:#FFF7ED;font:inherit;font-weight:800;color:#C2410C;cursor:pointer}
+.travellers-other-option.selected{background:linear-gradient(135deg,#FB923C,#EA580C);color:#fff}
+@media (prefers-reduced-motion:reduce){.travellers-panel{animation:none}.travellers-arrow{transition:none}}

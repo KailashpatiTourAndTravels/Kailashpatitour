@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
       bar.style.width = Math.max(12, done * 25) + '%';
     }
     const dateOk = datesValid();
-    const rawTravelers = document.getElementById('travellers').value;
+    const rawTravelers = travellersValue();
     const travelersOk = !rawTravelers || (Number(rawTravelers) >= 1 && Number(rawTravelers) <= 100);
     const emailInput = document.getElementById('customer-email');
     const emailOk = !emailInput.value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
       name: document.getElementById('customer-name').value.trim(),
       phone: normalizedPhone(),
       email: document.getElementById('customer-email').value.trim(),
-      travellers: document.getElementById('travellers').value ? Number(document.getElementById('travellers').value) : null,
+      travellers: travellersValue() ? Number(travellersValue()) : null,
       requirements: document.getElementById('requirements').value.trim(),
       consent: document.getElementById('contact-consent').checked,
       website: form.elements.website.value
@@ -221,6 +221,61 @@ document.addEventListener('DOMContentLoaded', () => {
       updateProgress();
     }
   });
+
+  // Travellers premium dropdown: 1-25 grid + Other box
+  const travellersSelect = document.getElementById('travellers');
+  const travellersOther = document.getElementById('travellers-other');
+  const travellersBtn = document.getElementById('travellers-btn');
+  const travellersPanel = document.getElementById('travellers-panel');
+  const travellersLabel = document.getElementById('travellers-label');
+  const travellersWrap = document.getElementById('travellers-dropdown');
+  if (travellersBtn && travellersPanel) {
+    const grid = document.createElement('div');
+    grid.className = 'travellers-grid';
+    for (let i = 1; i <= 25; i++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'travellers-option'; b.textContent = i;
+      b.dataset.value = i;
+      grid.append(b);
+    }
+    const otherBtn = document.createElement('button');
+    otherBtn.type = 'button'; otherBtn.className = 'travellers-other-option';
+    otherBtn.textContent = 'Other (25 se zyada)'; otherBtn.dataset.value = 'other';
+    travellersPanel.append(grid, otherBtn);
+    const closePanel = () => {
+      travellersPanel.hidden = true;
+      travellersWrap.classList.remove('open');
+      travellersBtn.setAttribute('aria-expanded', 'false');
+    };
+    travellersBtn.addEventListener('click', () => {
+      const willOpen = travellersPanel.hidden;
+      travellersPanel.hidden = !willOpen;
+      travellersWrap.classList.toggle('open', willOpen);
+      travellersBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+    travellersPanel.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-value]');
+      if (!btn) return;
+      travellersSelect.value = btn.dataset.value;
+      travellersLabel.textContent = btn.dataset.value === 'other' ? 'Other' : btn.dataset.value + (btn.dataset.value === '1' ? ' traveller' : ' travellers');
+      travellersPanel.querySelectorAll('button').forEach((x) => x.classList.toggle('selected', x === btn));
+      const isOther = btn.dataset.value === 'other';
+      if (travellersOther) {
+        travellersOther.hidden = !isOther;
+        if (isOther) travellersOther.focus();
+      }
+      travellersSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      closePanel();
+    });
+    document.addEventListener('click', (event) => {
+      if (!travellersWrap.contains(event.target)) closePanel();
+    });
+  }
+  const travellersValue = () => {
+    if (!travellersSelect || !travellersSelect.value) return '';
+    if (travellersSelect.value === 'other') return travellersOther ? travellersOther.value : '';
+    return travellersSelect.value;
+  };
 
   // Fill graphic: mark filled fields with a green tick
   document.querySelectorAll('#destinations input, #destinations select, #destinations textarea').forEach((field) => {

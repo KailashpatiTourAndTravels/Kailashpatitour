@@ -25,7 +25,7 @@
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
   <!-- ======================================= -->
 
-  <link rel="stylesheet" href="style.css?v=20270102-15" />
+  <link rel="stylesheet" href="style.css?v=20270102-16" />
   <link rel="preload" as="image" href="images/urbania-front.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -428,7 +428,14 @@
             <label class="form-field"><span>Full name <b aria-hidden="true">*</b></span><input id="customer-name" name="name" type="text" autocomplete="name" maxlength="100" required></label>
             <label class="form-field"><span>WhatsApp number with country code <b aria-hidden="true">*</b></span><input id="customer-phone" name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="20" required aria-describedby="phone-help phone-error"><small id="phone-help">Include + and your country code.</small><small class="field-error" id="phone-error" role="alert"></small></label>
             <label class="form-field"><span>Email address <small>(optional)</small></span><input id="customer-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="email-error"><small class="field-error" id="email-error" role="alert"></small></label>
-            <label class="form-field"><span>Number of travellers <small>(optional)</small></span><input id="travellers" name="travellers" type="number" inputmode="numeric" min="1" max="100" placeholder="e.g. 4" aria-describedby="travellers-error"><small class="field-error" id="travellers-error" role="alert"></small></label>
+            <label class="form-field"><span>Number of travellers <small>(optional)</small></span><div class="travellers-dropdown" id="travellers-dropdown">
+  <button type="button" class="travellers-btn" id="travellers-btn" aria-haspopup="listbox" aria-expanded="false">
+    <span id="travellers-label">Select travellers</span>
+    <span class="travellers-arrow" aria-hidden="true">▾</span>
+  </button>
+  <div class="travellers-panel" id="travellers-panel" role="listbox" hidden></div>
+  <input type="hidden" id="travellers" name="travellers" value="">
+</div><input id="travellers-other" type="number" inputmode="numeric" min="26" max="500" placeholder="Enter number of travellers" hidden><small class="field-error" id="travellers-error" role="alert"></small></label>
             <label class="form-field form-field-wide"><span>Additional requirements <small>(optional)</small></span><textarea id="requirements" name="requirements" rows="3" maxlength="500" placeholder="Tell us about your trip or travel needs"></textarea></label>
           </div>
           <label class="consent-field"><input id="contact-consent" name="consent" type="checkbox" required><span>I agree to be contacted by Kailashpati Tour &amp; Travels about this travel enquiry. Your details will be used to respond to this request. <b aria-hidden="true">*</b></span></label>
@@ -826,7 +833,7 @@
   </a>
 </div>
 
-<script src="enquiry.js?v=20270102-2" defer></script>
+<script src="enquiry.js?v=20270102-3" defer></script>
 <script src="app.js?v=20270102-2" charset="utf-8" defer></script>
 <script src="reviews.js" defer></script>
 </body>
