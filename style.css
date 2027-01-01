@@ -2238,3 +2238,15 @@ footer{background:linear-gradient(160deg,#071627,#0B2A4A 60%,#431407)}
 .travellers-other-option{width:100%;height:42px;margin-top:8px;border:1px dashed #EA580C;border-radius:11px;background:#FFF7ED;font:inherit;font-weight:800;color:#C2410C;cursor:pointer}
 .travellers-other-option.selected{background:linear-gradient(135deg,#FB923C,#EA580C);color:#fff}
 @media (prefers-reduced-motion:reduce){.travellers-panel{animation:none}.travellers-arrow{transition:none}}
+
+/* FAQ gap kam + version dikhe (2027-01-02) */
+@media (max-width:760px){
+  .faq-section{padding:32px 0}
+  .faq-section .section-header h2{font-size:1.7rem}
+  .faq-list{display:grid;gap:8px}
+  .faq-item{border-radius:14px}
+  .faq-q{padding:13px 16px;font-size:.95rem;line-height:1.35}
+  .faq-a p{padding:0 16px 14px;font-size:.9rem;line-height:1.5}
+  footer,.footer{padding-bottom:96px}
+  .site-version{color:#FDBA74;font-weight:700;opacity:1;margin:8px 0 0}
+}
