@@ -693,6 +693,12 @@ function updateLangButtons() {
   }
 }
 
+// Language toggle buttons (data-lang attributes; no inline onclick, so the
+// CSP can forbid inline scripts).
+document.querySelectorAll('[data-lang]').forEach(btn => {
+  btn.addEventListener('click', () => setLang(btn.dataset.lang));
+});
+
 // =====================================================
 // MAIN APP LOGIC
 // =====================================================
@@ -933,3 +939,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3500);
   }
 });
+
+/* Premium redesign: scroll-reveal storytelling (2027-01-02).
+   Progressive enhancement only — content is fully readable without JS,
+   and prefers-reduced-motion users see everything immediately. */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var targets = document.querySelectorAll(
+    '.section-header, .vehicle-card, .service-card, .pricing-card, ' +
+    '.contact-card, .booking-strip, .enquiry-step, .about-inner, .dham-tour-card'
+  );
+  if (!targets.length) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('ktt-in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  targets.forEach(function (el, i) {
+    el.classList.add('ktt-reveal');
+    el.style.transitionDelay = Math.min(i % 4, 3) * 70 + 'ms';
+    io.observe(el);
+  });
+  /* Safety net: never leave content hidden. */
+  setTimeout(function () {
+    document.querySelectorAll('.ktt-reveal:not(.ktt-in)').forEach(function (el) {
+      el.classList.add('ktt-in');
+    });
+  }, 4000);
+})();

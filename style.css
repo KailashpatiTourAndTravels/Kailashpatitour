@@ -1851,3 +1851,139 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
   }
   #main-nav .nav-cta { color: #fff; }
 }
+
+/* ============================================================
+   PREMIUM REDESIGN LAYER (2027-01-02)
+   Sky / deep-navy + adventure orange. Content unchanged —
+   this layer only refines presentation. All ids, hooks and
+   sections from the original design remain intact.
+   ============================================================ */
+:root{
+  --primary:#EA580C; --primary-dark:#C2410C; --primary-light:#F97316;
+  --accent:#F59E0B; --accent-dark:#D97706;
+  --dark:#0B1D33; --dark2:#102A47; --dark3:#1B3A5C;
+  --sky:#0284C7; --sky-light:#38BDF8;
+  --text:#12263D; --text-light:#52657C; --offwhite:#F6F9FC;
+  --radius:20px; --radius-sm:12px;
+  --shadow:0 10px 36px rgba(11,29,51,.13);
+  --shadow-lg:0 28px 70px rgba(11,29,51,.22);
+  --gradient:linear-gradient(135deg,#F97316 0%,#EA580C 55%,#C2410C 100%);
+  --gradient-dark:linear-gradient(140deg,#0B1D33 0%,#12325A 60%,#0C4A6E 100%);
+  --font-display:'Calistoga','Poppins',serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+html{scroll-behavior:smooth}
+body{background:var(--offwhite);color:var(--text);-webkit-font-smoothing:antialiased}
+::selection{background:#FED7AA;color:#7C2D12}
+:focus-visible{outline:3px solid var(--sky-light);outline-offset:2px;border-radius:6px}
+
+/* Typography */
+h1,h2,.section-header h2,.hero h1{font-family:var(--font-display);font-weight:400;letter-spacing:.2px}
+.section-header h2{font-size:clamp(1.9rem,4.2vw,2.9rem);line-height:1.15;color:var(--dark)}
+.section-header.light h2{color:#fff}
+.section-tag{background:linear-gradient(90deg,rgba(234,88,12,.12),rgba(2,132,199,.12));color:var(--primary-dark);border:1px solid rgba(234,88,12,.28);border-radius:999px;padding:6px 16px;font-weight:700;letter-spacing:1.4px}
+.section{padding:clamp(64px,9vw,110px) 0;position:relative}
+
+/* Aurora mesh accents on light sections */
+.vehicles-section,.pricing-section,.about-section{background:
+  radial-gradient(560px 300px at 8% -4%,rgba(56,189,248,.14),transparent 60%),
+  radial-gradient(620px 340px at 96% 6%,rgba(249,115,22,.13),transparent 60%),var(--offwhite)}
+.services-section,.contact-section{background:
+  radial-gradient(700px 380px at 12% 0%,rgba(2,132,199,.35),transparent 60%),
+  radial-gradient(640px 360px at 92% 100%,rgba(234,88,12,.30),transparent 60%),var(--gradient-dark)}
+
+/* Glass sticky header */
+#navbar{background:rgba(11,29,51,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(125,211,252,.18);box-shadow:0 10px 34px rgba(4,18,36,.28)}
+#navbar.scrolled{background:rgba(8,22,40,.94)}
+.logo-img{border:2px solid var(--primary-light);box-shadow:0 0 0 4px rgba(249,115,22,.18)}
+#main-nav a{border-radius:999px;transition:background .25s var(--ease),color .25s var(--ease),transform .25s var(--ease)}
+#main-nav a:hover{background:rgba(125,211,252,.16);transform:translateY(-1px)}
+.header-booking{background:var(--gradient);border-radius:999px;box-shadow:0 10px 26px rgba(234,88,12,.42);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.header-booking:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(234,88,12,.5)}
+.topbar{background:linear-gradient(90deg,#08182C,#0C4A6E 55%,#7C2D12)}
+
+/* Hero */
+.hero{min-height:min(96vh,920px)}
+.hero-overlay{background:linear-gradient(115deg,rgba(6,20,38,.92) 0%,rgba(10,38,66,.72) 46%,rgba(194,65,12,.34) 100%)}
+.hero h1{font-size:clamp(2.5rem,6.4vw,4.6rem);line-height:1.06;text-shadow:0 6px 34px rgba(0,0,0,.45)}
+.hero-sub{color:#FDBA74;font-weight:700;letter-spacing:2.2px;text-transform:uppercase}
+.hero-tagline{color:rgba(255,255,255,.92);font-size:clamp(1rem,2vw,1.18rem);max-width:620px}
+.hero-services li{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);border-radius:999px}
+.hero-badge{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45);color:#FCD34D}
+
+/* Buttons */
+.btn{border-radius:999px;font-weight:700;transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s var(--ease)}
+.btn-primary{background:var(--gradient);box-shadow:0 12px 30px rgba(234,88,12,.38)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(234,88,12,.48)}
+.btn-primary:active{transform:translateY(0)}
+.btn-hero-call{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.5);color:#fff;backdrop-filter:blur(8px)}
+.btn-hero-call:hover{background:rgba(255,255,255,.22);transform:translateY(-2px)}
+
+/* Cards — premium soft elevation + hover lift */
+.vehicle-card,.service-card,.pricing-card,.contact-card,.destination-choice-card,.review-card,.about-highlights>*{
+  border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid rgba(18,38,61,.07);
+  transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.vehicle-card:hover,.service-card:hover,.pricing-card:hover,.contact-card:hover{
+  transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+.vehicle-card img,.about-img-wrap img{border-radius:var(--radius) var(--radius) 0 0}
+.pricing-card.featured,.pricing-card.popular{outline:2px solid var(--primary);outline-offset:-2px}
+
+/* Booking strip + forms */
+.booking-strip{background:linear-gradient(180deg,#fff,#FFF7ED);border:1px solid rgba(234,88,12,.16);border-radius:26px;box-shadow:var(--shadow-lg)}
+.booking-form input,.booking-form select,.contact-form input,.contact-form select,.contact-form textarea,
+.customer-review-form input,.customer-review-form select,.customer-review-form textarea,.destination-search input{
+  border-radius:12px;border:1.5px solid #D7E2EE;background:#fff;transition:border-color .2s,box-shadow .2s}
+.booking-form input:focus,.booking-form select:focus,.contact-form input:focus,.contact-form textarea:focus,
+.customer-review-form input:focus,.customer-review-form textarea:focus{
+  border-color:var(--primary);box-shadow:0 0 0 4px rgba(249,115,22,.16);outline:none}
+.enquiry-step{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid rgba(18,38,61,.07)}
+.destination-choice input:checked + .destination-choice-card{outline:2.5px solid var(--primary);outline-offset:-2.5px;box-shadow:0 14px 34px rgba(234,88,12,.25)}
+
+/* Reviews skeleton shimmer (loading state only) */
+.review-skeleton{border-radius:var(--radius);background:linear-gradient(100deg,#E8EEF5 40%,#F7FAFD 50%,#E8EEF5 60%);background-size:200% 100%;animation:ktt-shimmer 1.4s infinite;min-height:150px}
+@keyframes ktt-shimmer{to{background-position:-200% 0}}
+
+/* Scroll reveal (JS adds .ktt-in; without JS content stays visible) */
+.ktt-reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.ktt-reveal.ktt-in{opacity:1;transform:none}
+
+/* Footer + sticky call bar */
+footer{background:linear-gradient(160deg,#071627,#0B2A4A 60%,#431407)}
+.sticky-call-bar,.mobile-call-bar{backdrop-filter:blur(14px);box-shadow:0 -10px 30px rgba(4,18,36,.30)}
+
+/* Subpage hero consistency */
+.destination-hero{background:var(--gradient-dark)}
+
+/* Mobile */
+@media (max-width:768px){
+  .section{padding:56px 0}
+  .hero{min-height:auto}
+  .hero-content{padding:96px 20px 64px}
+  .booking-strip{border-radius:20px}
+  body{padding-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero-bg{animation:none}
+  .ktt-reveal{opacity:1;transform:none;transition:none}
+  .btn,.vehicle-card,.service-card,.pricing-card,.contact-card{transition:none}
+  .review-skeleton{animation:none}
+}
+
+/* Premium layer contrast fixes (original header was light) */
+#navbar{background:rgba(8,24,44,.96)}
+.logo-main{color:#fff}
+.logo-sub{color:#FDBA74}
+#main-nav a{color:rgba(255,255,255,.92)}
+#main-nav a:hover{color:#fff;background:rgba(125,211,252,.18)}
+#menu-toggle{color:#fff}
+@media (max-width:768px){
+  #main-nav a{color:#12263D}
+  .hero{flex-direction:column;justify-content:center}
+  .hero h1{font-size:clamp(2.3rem,11vw,3.2rem)}
+  #dham-tour-promo{margin:14px 16px 26px auto}
+}
+@media (max-width:768px){
+  .hero h1{font-size:clamp(2rem,9.5vw,2.6rem);max-width:64%}
+  .hero-sub{max-width:62%}
+}

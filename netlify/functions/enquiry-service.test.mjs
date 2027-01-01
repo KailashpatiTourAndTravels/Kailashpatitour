@@ -16,12 +16,26 @@ const requestPayload = overrides => ({
 
 class MemoryStore {
   values = new Map();
+  setOptions = [];
   async getJSON(key) { return this.values.get(key) ?? null; }
   async setJSON(key, value, options = {}) {
+    this.setOptions.push({ key, options });
     if (options.onlyIfNew && this.values.has(key)) return { modified: false };
     this.values.set(key, structuredClone(value));
     return { modified: true };
   }
+}
+
+// Redis-like store with counters, as on the Vercel path.
+class CountingStore extends MemoryStore {
+  counters = new Map();
+  expiries = new Map();
+  async incr(key) {
+    const next = (this.counters.get(key) || 0) + 1;
+    this.counters.set(key, next);
+    return next;
+  }
+  async expire(key, seconds) { this.expiries.set(key, seconds); }
 }
 
 function makeRequest(payload) {
@@ -106,4 +120,46 @@ test('foreign origins and non-POST requests are rejected', async () => {
   });
   assert.equal((await handler(foreign)).status, 403);
   assert.equal((await handler(new Request('https://kailashpatitourtravel.com/api/enquiries'))).status, 405);
+});
+
+test('enquiries are rate limited per IP when the store supports counters', async () => {
+  const store = new CountingStore();
+  let sequence = 0;
+  const handler = createEnquiryHandler({
+    store, destinations, env: {}, now: () => new Date('2026-10-24T06:30:00.000Z'),
+    uuid: () => `abcdef${String(sequence).padStart(2, '0')}-3456-4789-8123-abcdefabcdef`,
+    sendNotification: async () => ({ results: {}, status: 'not_sent', whatsappFallbackUrl: null })
+  });
+  const submit = () => {
+    sequence += 1;
+    const requestId = `c1111111-1111-4111-8111-${String(sequence).padStart(12, '0')}`;
+    return handler(new Request('https://kailashpatitourtravel.com/api/enquiries', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'https://kailashpatitourtravel.com', 'x-real-ip': '203.0.113.7' },
+      body: JSON.stringify(requestPayload({ requestId }))
+    }));
+  };
+  for (let attempt = 1; attempt <= 5; attempt += 1) {
+    assert.equal((await submit()).status, 200, `submission ${attempt} should pass`);
+  }
+  assert.equal((await submit()).status, 429, 'sixth submission within the window is rejected');
+  const [rateKey] = [...store.counters.keys()];
+  assert.match(rateKey, /^enquiry-rate:[0-9a-f]{64}$/);
+  assert.equal(store.expiries.get(rateKey), 600);
+});
+
+test('enquiry records carry a 180-day expiry and TTL', async () => {
+  const store = new MemoryStore();
+  const handler = createEnquiryHandler({
+    store, destinations, env: {}, now: () => new Date('2026-10-24T06:30:00.000Z'),
+    uuid: () => 'abcdef12-3456-4789-8123-abcdefabcdef',
+    sendNotification: async () => ({ results: {}, status: 'not_sent', whatsappFallbackUrl: null })
+  });
+  const response = await handler(makeRequest(requestPayload()));
+  const { reference } = await response.json();
+  const stored = await store.getJSON(`enquiries/${reference}`);
+  assert.equal(stored.expiresAt, '2027-04-22T06:30:00.000Z');
+  const enquiryWrites = store.setOptions.filter(({ key }) => key.startsWith('enquiries/'));
+  assert.ok(enquiryWrites.length >= 1);
+  assert.ok(enquiryWrites.every(({ options }) => options.ttlSeconds === 180 * 24 * 60 * 60));
 });

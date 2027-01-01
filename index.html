@@ -20,18 +20,17 @@
 
   <!-- ========== SECURITY HEADERS ========== -->
   <meta http-equiv="X-Frame-Options" content="DENY" />
-  <meta http-equiv="X-XSS-Protection" content="1; mode=block" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob:; connect-src 'self' https://wa.me https://api.whatsapp.com; frame-ancestors 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob:; connect-src 'self' https://wa.me https://api.whatsapp.com; frame-ancestors 'none';" />
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
   <!-- ======================================= -->
 
-  <link rel="stylesheet" href="style.css?v=20261030-5" />
+  <link rel="stylesheet" href="style.css?v=20270102-1" />
   <link rel="preload" as="image" href="images/hero_van.jpg" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Calistoga&family=Poppins:wght@300;400;500;600;700;800;900&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
 <body>
@@ -116,10 +115,10 @@
 
       <!-- ===== LANGUAGE TOGGLE ===== -->
       <div class="lang-toggle" role="group" aria-label="Choose language">
-        <button id="lang-en" class="lang-btn active" onclick="setLang('en')" aria-pressed="true" title="Switch to English">
+        <button id="lang-en" class="lang-btn active" data-lang="en" aria-pressed="true" title="Switch to English">
           English
         </button>
-        <button id="lang-hi" class="lang-btn" onclick="setLang('hi')" aria-pressed="false" title="हिंदी में देखें">
+        <button id="lang-hi" class="lang-btn" data-lang="hi" aria-pressed="false" title="हिंदी में देखें">
           Hindi
         </button>
       </div>

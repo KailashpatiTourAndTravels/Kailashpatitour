@@ -26,13 +26,21 @@ const store = {
    * Returns { modified: true } if the key was set, { modified: false } if it already existed.
    */
   async setJSON(key, value, opts = {}) {
-    if (opts.onlyIfNew) {
-      // kv.set with nx returns 'OK' if set, null if key already existed
-      const result = await kv.set(key, value, { nx: true });
-      return { modified: result === 'OK' };
-    }
-    await kv.set(key, value);
-    return { modified: true };
+    const options = {};
+    if (opts.onlyIfNew) options.nx = true;
+    if (opts.ttlSeconds) options.ex = opts.ttlSeconds;
+    // kv.set with nx returns 'OK' if set, null if key already existed
+    const result = await kv.set(key, value, options);
+    return { modified: opts.onlyIfNew ? result === 'OK' : true };
+  },
+
+  /** Atomic counter used by the enquiry rate limit. */
+  async incr(key) {
+    return await kv.incr(key);
+  },
+
+  async expire(key, seconds) {
+    return await kv.expire(key, seconds);
   },
 };
 
@@ -54,48 +62,43 @@ const enquiryHandler = createEnquiryHandler({
   env: process.env,
 });
 
-// ── CORS helpers ───────────────────────────────────────────────────────────
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-  'Access-Control-Max-Age': '86400',
-};
-
-function applyCorsHeaders(res) {
-  for (const [key, value] of Object.entries(CORS_HEADERS)) {
-    res.setHeader(key, value);
-  }
-}
+// No CORS headers: the enquiry form is same-origin only, so other websites
+// cannot submit enquiries from a visitor's browser.
 
 // ── Adapter: Vercel (Node IncomingMessage/ServerResponse) ↔ Fetch API ──────
+const MAX_BODY_BYTES = 16 * 1024;
+
 async function readBody(req) {
   return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', (chunk) => { data += chunk; });
-    req.on('end', () => resolve(data));
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES) {
+        const error = new Error('Enquiry is too large.');
+        error.statusCode = 413;
+        req.destroy();
+        reject(error);
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
 }
 
 // ── Vercel serverless function entry point ─────────────────────────────────
 export default async function handler(req, res) {
-  // Handle CORS pre-flight
-  if (req.method === 'OPTIONS') {
-    applyCorsHeaders(res);
-    res.status(204).end();
-    return;
-  }
-
-  applyCorsHeaders(res);
-
   try {
     // Read raw body before constructing the Fetch Request
     const body = await readBody(req);
 
     // Build a Fetch-API-compatible Request from the Vercel IncomingMessage
     const protocol = req.headers['x-forwarded-proto'] || 'https';
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
+    // Host header only: x-forwarded-host is client-spoofable and would let a
+    // foreign Origin pass the same-origin check in enquiry-service.
+    const host = req.headers.host || 'localhost';
     const url = `${protocol}://${host}${req.url}`;
 
     const fetchRequest = new Request(url, {
@@ -115,6 +118,9 @@ export default async function handler(req, res) {
     const responseText = await fetchResponse.text();
     res.send(responseText);
   } catch (error) {
+    if (error?.statusCode === 413) {
+      return res.status(413).json({ error: 'Enquiry is too large.' });
+    }
     console.error('Travel enquiry endpoint failed:', error?.name || 'UnknownError', error?.message);
     res.status(503).json({
       error: 'We could not save your enquiry right now. Please retry or call 9135839746.',

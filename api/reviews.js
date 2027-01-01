@@ -12,7 +12,8 @@ export default async function handler(req, res) {
   if (!run) return res.status(503).json({ error: 'Review storage is not configured.' });
   try {
     const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : JSON.stringify(req.body ?? {});
-    const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
+    // Host header only (x-forwarded-host is client-spoofable).
+    const host = req.headers.host || 'localhost';
     const protocol = req.headers['x-forwarded-proto'] || (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? 'http' : 'https');
     const request = new Request(`${protocol}://${host}${req.url || '/api/reviews'}`, {
       method: req.method,
