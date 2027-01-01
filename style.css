@@ -2090,3 +2090,123 @@ footer{background:linear-gradient(160deg,#071627,#0B2A4A 60%,#431407)}
   .enquiry-step select{height:46px}
   .form-field input,.form-field textarea{padding:10px 12px}
 }
+
+/* Enquiry extra space — stronger shrink (2027-01-02) */
+@media (max-width:760px){
+  .destination-hero{padding:16px 14px;margin-bottom:12px;border-radius:22px}
+  .destination-hero .section-tag{font-size:.62rem;padding:6px 10px;letter-spacing:.08em}
+  .destination-hero h2{font-size:1.65rem;line-height:1.15;margin:6px 0 4px}
+  .destination-hero p{font-size:.88rem;line-height:1.4}
+  .enquiry-step{margin:6px 0;padding:12px;gap:10px;border-radius:18px}
+  .step-number{width:32px;height:32px;font-size:.72rem}
+  .enquiry-step h3{font-size:.98rem}
+  .enquiry-step p{font-size:.82rem;margin-bottom:6px}
+  .form-field label,.enquiry-step label{font-size:.82rem;margin-bottom:4px}
+  .form-field input,.form-field select,.form-field textarea,.enquiry-step input,.enquiry-step select{
+    width:100%;max-width:100%;min-width:0;box-sizing:border-box;height:44px;padding:9px 11px;font-size:.92rem}
+  .form-field textarea{height:auto;min-height:64px}
+  .destination-search{padding:2px 8px}
+  .form-grid{gap:10px}
+}
+
+/* Enquiry form fields tight (2027-01-02) */
+@media (max-width:760px){
+  .form-field{margin-bottom:10px}
+  .form-field small,.enquiry-step small{font-size:.76rem;margin-top:3px;display:block}
+  .consent-field{font-size:.82rem;line-height:1.4;margin:8px 0}
+  .travel-enquiry-form button[type="submit"]{padding:13px 20px;width:100%}
+  .enquiry-note{font-size:.8rem;line-height:1.4;margin-top:8px}
+}
+
+/* Consent checkbox fix (2027-01-02) */
+.consent-field input[type="checkbox"]{width:18px;height:18px;flex:0 0 auto;padding:0}
+
+/* Box gap aur kam (2027-01-02) */
+@media (max-width:760px){
+  .explore-section{padding:28px 0}
+  .destination-hero{margin-bottom:8px}
+  .travel-enquiry-form{gap:6px;padding:0}
+  .enquiry-step{margin:3px 0;padding:10px}
+  .form-field{margin-bottom:7px}
+  .form-grid{gap:7px}
+  .enquiry-step p{margin-bottom:4px}
+}
+
+/* Enquiry ek hi box, divide hataya (2027-01-02) */
+@media (max-width:760px){
+  .travel-enquiry-form{background:#fff;border:1px solid #EDE6DA;border-radius:22px;padding:6px 12px;box-shadow:0 14px 34px rgba(15,35,66,.08)}
+  .enquiry-step{background:transparent;border:none;box-shadow:none;border-radius:0;margin:0;padding:12px 2px}
+  .enquiry-step + .enquiry-step{border-top:1px dashed #E7DCC8}
+}
+
+/* Enquiry ek section, koi divide nahi (2027-01-02) */
+@media (max-width:760px){
+  .enquiry-step + .enquiry-step{border-top:none}
+  .travel-enquiry-form{background:#fff !important}
+}
+
+/* Space aur kam (2027-01-02) */
+@media (max-width:760px){
+  .destination-hero{padding:12px}
+  .destination-hero h2{font-size:1.45rem}
+  .destination-hero p{font-size:.84rem}
+  .enquiry-step{padding:8px 2px;gap:8px}
+  .form-field input,.form-field select,.enquiry-step input,.enquiry-step select{height:40px;padding:7px 10px}
+  .form-field textarea{min-height:52px}
+  .form-field{margin-bottom:6px}
+  .form-field label{margin-bottom:2px}
+  .step-number{width:28px;height:28px}
+}
+
+/* Fill graphic: bhara box hara + tick (2027-01-02) */
+.form-field{position:relative}
+.form-field.is-filled input,.form-field.is-filled select,.form-field.is-filled textarea,
+.enquiry-step select.is-filled{border-color:#16A34A !important;box-shadow:0 0 0 3px rgba(22,163,74,.18);background:#F2FBF5;transition:border-color .25s,box-shadow .25s,background .25s}
+.form-field.is-filled::after{content:"✓";position:absolute;right:12px;top:34px;width:22px;height:22px;border-radius:50%;background:#16A34A;color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;animation:fillPop .35s ease}
+@keyframes fillPop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.form-field.is-filled::after{animation:none}}
+
+/* Typing background graphics (2027-01-02) */
+.form-field input,.form-field select,.form-field textarea{transition:border-color .25s,box-shadow .25s,background .3s}
+.form-field:focus-within input,.form-field:focus-within select,.form-field:focus-within textarea{
+  border-color:#EA580C !important;
+  box-shadow:0 0 0 3px rgba(234,88,12,.20),0 8px 20px rgba(234,88,12,.12);
+  background:linear-gradient(120deg,#FFF7ED,#FFEDD5,#FFF7ED,#ECFDF5);
+  background-size:220% 220%;
+  animation:typingGlow 2.6s ease infinite;
+}
+@keyframes typingGlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.form-field.is-filled input,.form-field.is-filled select,.form-field.is-filled textarea{
+  background:linear-gradient(120deg,#F0FDF4,#DCFCE7,#F0FDF4);
+  background-size:220% 220%;
+  animation:typingGlow 3.4s ease infinite;
+}
+@media (prefers-reduced-motion:reduce){
+  .form-field:focus-within input,.form-field.is-filled input{animation:none}
+}
+
+/* Services + Pricing space kam (2027-01-02) */
+@media (max-width:760px){
+  .services-section,.pricing-section{padding:34px 0}
+  .services-grid{gap:10px}
+  .service-card{padding:14px 10px}
+  .service-icon,.service-icon img{width:72px;height:72px}
+  .service-card h3{font-size:.95rem;margin:8px 0 4px}
+  .service-card p{font-size:.8rem;line-height:1.45}
+  .pricing-cards{gap:12px}
+  .price-card{padding:20px 18px}
+  .price-icon{width:56px;height:56px;font-size:1.3rem;margin-bottom:8px}
+  .price-amount{font-size:1.9rem;margin:4px 0 8px}
+  .price-card ul{gap:5px;margin-bottom:14px}
+  .price-card li{font-size:.88rem}
+  .pricing-note{padding:12px 14px;font-size:.82rem;margin-top:12px}
+}
+
+/* Reviews space aur kam (2027-01-02) */
+@media (max-width:760px){
+  .review-section{padding:34px 0}
+  .review-dashboard{padding:14px}
+  .review-form-intro{padding:18px 18px 96px}
+  .review-form-intro h3{font-size:1.55rem}
+  .review-benefits{gap:9px}
+}

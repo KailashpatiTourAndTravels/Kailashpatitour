@@ -37,6 +37,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
   function updateProgress() {
+    const bar = document.getElementById('enquiry-progress-bar');
+    if (bar) {
+      let done = 0;
+      if (document.getElementById('enquiry-state')?.value) done++;
+      if (getSelectedDestination()) done++;
+      if (datesValid()) done++;
+      if (document.getElementById('customer-name').value.trim().length >= 2 && validPhone()) done++;
+      bar.style.width = Math.max(12, done * 25) + '%';
+    }
     const dateOk = datesValid();
     const rawTravelers = document.getElementById('travellers').value;
     const travelersOk = !rawTravelers || (Number(rawTravelers) >= 1 && Number(rawTravelers) <= 100);
@@ -211,6 +220,19 @@ document.addEventListener('DOMContentLoaded', () => {
       submitting = false;
       updateProgress();
     }
+  });
+
+  // Fill graphic: mark filled fields with a green tick
+  document.querySelectorAll('#destinations input, #destinations select, #destinations textarea').forEach((field) => {
+    const mark = () => {
+      const filled = field.type === 'checkbox' ? field.checked : field.value.trim() !== '';
+      const wrap = field.closest('.form-field');
+      if (wrap) wrap.classList.toggle('is-filled', filled);
+      else field.classList.toggle('is-filled', filled);
+    };
+    field.addEventListener('input', mark);
+    field.addEventListener('change', mark);
+    mark();
   });
 
   fetch('/data/destinations.published.json')
