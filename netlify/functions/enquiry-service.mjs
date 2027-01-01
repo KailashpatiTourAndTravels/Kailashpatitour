@@ -12,6 +12,25 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 const safeText = value => String(value || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
 
+// Spam guard: max 5 valid submissions per IP per 10 minutes. Only enforced
+// when the store supports incr/expire (Redis on Vercel). Netlify Blobs has no
+// counters, so that path relies on the platform rateLimit config instead.
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_SECONDS = 600;
+// PII retention: enquiry records expire after 180 days (Redis TTL; on Netlify
+// Blobs only the expiresAt field is stored, for manual/scheduled cleanup).
+const RECORD_TTL_SECONDS = 180 * 24 * 60 * 60;
+
+async function rateLimitExceeded(store, request) {
+  if (typeof store.incr !== 'function') return false;
+  const clientIp = request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  const ipHash = createHash('sha256').update(clientIp).digest('hex');
+  const key = `enquiry-rate:${ipHash}`;
+  const count = await store.incr(key);
+  if (count === 1 && typeof store.expire === 'function') await store.expire(key, RATE_LIMIT_WINDOW_SECONDS);
+  return count > RATE_LIMIT_MAX;
+}
+
 export function validateEnquiry(input, destinations, today) {
   const errors = {};
   const name = safeText(input?.name);
@@ -135,6 +154,9 @@ export function createEnquiryHandler({ store, destinations, env = {}, now = () =
     const dateToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now());
     const { errors, enquiry } = validateEnquiry(input, destinations, dateToday);
     if (Object.keys(errors).length) return json({ error: 'Please correct the highlighted fields.', fields: errors }, 400);
+    if (await rateLimitExceeded(store, request)) return json({ error: 'Too many enquiries from this connection. Please try again in a few minutes or call us directly.' }, 429);
+
+    const expiresAt = new Date(now().getTime() + RECORD_TTL_SECONDS * 1000).toISOString();
 
     const requestHash = createHash('sha256').update(enquiry.requestId).digest('hex');
     const requestKey = `requests/${requestHash}`;
@@ -148,15 +170,15 @@ export function createEnquiryHandler({ store, destinations, env = {}, now = () =
     } else {
       reference = `KTT-${dateToday.replaceAll('-', '')}-${uuid().slice(0, 8).toUpperCase()}`;
       const reservation = await store.setJSON(requestKey, {
-        reference, phoneHash: createHash('sha256').update(enquiry.phone).digest('hex'), createdAt: now().toISOString()
-      }, { onlyIfNew: true });
+        reference, phoneHash: createHash('sha256').update(enquiry.phone).digest('hex'), createdAt: now().toISOString(), expiresAt
+      }, { onlyIfNew: true, ttlSeconds: RECORD_TTL_SECONDS });
       if (!reservation.modified) return json({ error: 'Your enquiry is already being processed. Please retry in a moment.' }, 409);
     }
 
     const createdAt = now().toISOString();
     const durationDays = enquiry.durationDays;
-    const record = { ...enquiry, reference, createdAt, durationDays, notificationStatus: 'pending' };
-    const save = await store.setJSON(`enquiries/${reference}`, record, { onlyIfNew: true });
+    const record = { ...enquiry, reference, createdAt, durationDays, notificationStatus: 'pending', expiresAt };
+    const save = await store.setJSON(`enquiries/${reference}`, record, { onlyIfNew: true, ttlSeconds: RECORD_TTL_SECONDS });
     if (!save.modified) {
       const existing = await store.getJSON(`enquiries/${reference}`);
       return json({ reference, notificationStatus: existing?.notificationStatus || 'pending', whatsappFallbackUrl: existing?.whatsappFallbackUrl || null, duplicate: true });
@@ -166,8 +188,8 @@ export function createEnquiryHandler({ store, destinations, env = {}, now = () =
     try { notification = await sendNotification(enquiry, reference, createdAt, env); }
     catch { notification = { results: { notification: 'failed' }, status: 'not_sent', whatsappFallbackUrl: null }; }
     try {
-      await store.setJSON(`notifications/${reference}`, { status: notification.status, results: notification.results, updatedAt: now().toISOString() });
-      await store.setJSON(`enquiries/${reference}`, { ...record, notificationStatus: notification.status, whatsappFallbackUrl: notification.whatsappFallbackUrl });
+      await store.setJSON(`notifications/${reference}`, { status: notification.status, results: notification.results, updatedAt: now().toISOString(), expiresAt }, { ttlSeconds: RECORD_TTL_SECONDS });
+      await store.setJSON(`enquiries/${reference}`, { ...record, notificationStatus: notification.status, whatsappFallbackUrl: notification.whatsappFallbackUrl }, { ttlSeconds: RECORD_TTL_SECONDS });
     } catch {
       console.error('Travel enquiry notification status could not be saved:', reference);
     }

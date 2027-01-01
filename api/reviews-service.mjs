@@ -57,6 +57,16 @@ function cookieSettings(request, maxAge = sessionMaxAge) {
   return `${sessionCookie}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure}`;
 }
 
+// Signing key for admin session cookies. Prefer a dedicated secret; when it
+// is unset, derive a key from the password with a fixed label so the raw
+// password is never used directly as the HMAC key.
+function sessionSigningKey(env) {
+  if (env.REVIEWS_SESSION_SECRET) return env.REVIEWS_SESSION_SECRET;
+  return createHmac('sha256', env.REVIEWS_ADMIN_PASSWORD || '')
+    .update('kailashpati-reviews-session-v1')
+    .digest();
+}
+
 function sessionValue(request, env, now) {
   const password = env.REVIEWS_ADMIN_PASSWORD || '';
   if (password.length < 16) return null;
@@ -65,8 +75,7 @@ function sessionValue(request, env, now) {
   if (!token) return null;
   const [encoded, signature] = token.split('.');
   if (!encoded || !signature) return null;
-  const secret = env.REVIEWS_SESSION_SECRET || password;
-  const expected = createHmac('sha256', secret).update(encoded).digest('base64url');
+  const expected = createHmac('sha256', sessionSigningKey(env)).update(encoded).digest('base64url');
   if (!constantTimeEqual(signature, expected)) return null;
   try {
     const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
@@ -76,7 +85,7 @@ function sessionValue(request, env, now) {
 
 function makeSession(env, now) {
   const payload = Buffer.from(JSON.stringify({ exp: Math.floor(now().getTime() / 1000) + sessionMaxAge, nonce: randomBytes(12).toString('hex') })).toString('base64url');
-  const signature = createHmac('sha256', env.REVIEWS_SESSION_SECRET || env.REVIEWS_ADMIN_PASSWORD).update(payload).digest('base64url');
+  const signature = createHmac('sha256', sessionSigningKey(env)).update(payload).digest('base64url');
   return `${payload}.${signature}`;
 }
 
