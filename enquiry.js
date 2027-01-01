@@ -183,14 +183,14 @@ document.addEventListener('DOMContentLoaded', () => {
       // Always offer one-tap WhatsApp confirmation with the full trip summary,
       // so the customer can confirm instantly instead of waiting for a callback.
       const summary = [
-        'Hello Kailashpati Tour & Travels, I just submitted a travel enquiry.',
-        `Reference: ${result.reference}`,
-        `Name: ${payload.name}`,
-        `Destination: ${place.name}, ${payload.state}`,
-        `Dates: ${payload.startDate} to ${payload.endDate}`,
-        payload.travellers ? `Travellers: ${payload.travellers}` : null,
-        payload.requirements ? `Requirements: ${payload.requirements}` : null,
-        'Please confirm my booking and share the quotation.'
+        '🙏 Hello Kailashpati Tour & Travels, I just submitted a travel enquiry.',
+        `🧾 Reference: ${result.reference}`,
+        `👤 Name: ${payload.name}`,
+        `📍 Destination: ${place.name}, ${payload.state}`,
+        `📅 Dates: ${payload.startDate} to ${payload.endDate}`,
+        payload.travellers ? `👥 Travellers: ${payload.travellers}` : null,
+        payload.requirements ? `📝 Requirements: ${payload.requirements}` : null,
+        '✅ Please confirm my booking and share the quotation.'
       ].filter(Boolean).join('\n');
       const confirm = document.createElement('a');
       confirm.className = 'btn btn-whatsapp fallback-whatsapp whatsapp-confirm';
