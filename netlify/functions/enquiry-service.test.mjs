@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createEnquiryHandler, validateEnquiry } from './enquiry-service.mjs';
 
 const destinations = JSON.parse(await readFile(new URL('../../data/destinations.published.json', import.meta.url), 'utf8'));
+const placesByState = JSON.parse(await readFile(new URL('../../data/places.json', import.meta.url), 'utf8'));
 const today = '2026-10-24';
 const requestPayload = overrides => ({
   requestId: 'c1111111-1111-4111-8111-111111111111',
@@ -162,4 +163,27 @@ test('enquiry records carry a 180-day expiry and TTL', async () => {
   const enquiryWrites = store.setOptions.filter(({ key }) => key.startsWith('enquiries/'));
   assert.ok(enquiryWrites.length >= 1);
   assert.ok(enquiryWrites.every(({ options }) => options.ttlSeconds === 180 * 24 * 60 * 60));
+});
+
+test('listed famous place and manual destination are accepted, bad ones rejected', () => {
+  const listed = validateEnquiry(requestPayload({state: 'Bihar', destinationId: '', destinationName: 'Bodh Gaya', destinationSource: 'listed'}), destinations, today, placesByState);
+  assert.deepEqual(listed.errors, {});
+  assert.equal(listed.enquiry.destinationName, 'Bodh Gaya');
+  const manual = validateEnquiry(requestPayload({state: 'Bihar', destinationId: '', destinationName: 'My Village Temple', destinationSource: 'manual'}), destinations, today, placesByState);
+  assert.deepEqual(manual.errors, {});
+  assert.equal(manual.enquiry.destinationName, 'My Village Temple');
+  assert.ok(validateEnquiry(requestPayload({state: 'Bihar', destinationId: '', destinationName: 'Not A Listed Place', destinationSource: 'listed'}), destinations, today, placesByState).errors.destinationId);
+  assert.ok(validateEnquiry(requestPayload({state: 'Bihar', destinationId: '', destinationName: '<script>x</script>', destinationSource: 'manual'}), destinations, today, placesByState).errors.destinationId);
+  assert.ok(validateEnquiry(requestPayload({state: 'Bihar', destinationId: '', destinationName: 'x'.repeat(81), destinationSource: 'manual'}), destinations, today, placesByState).errors.destinationId);
+});
+
+test('places data covers all 28 states and 8 union territories with 8-15 places each', () => {
+  const names = Object.keys(placesByState);
+  assert.equal(names.length, 36);
+  for (const [state, places] of Object.entries(placesByState)) {
+    assert.ok(places.length >= 8 && places.length <= 15, state);
+    assert.equal(new Set(places).size, places.length, state);
+  }
+  assert.equal(placesByState.Jharkhand[0], 'Baidyanath Dham, Deoghar');
+  assert.ok(placesByState.Bihar.includes('Bodh Gaya'));
 });

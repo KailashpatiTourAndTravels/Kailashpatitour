@@ -10,9 +10,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const destinationStep = document.getElementById('destination-step');
   const datesStep = document.getElementById('dates-step');
   const contactStep = document.getElementById('contact-step');
-  const destinationGrid = document.getElementById('destination-grid');
-  const destinationEmpty = document.getElementById('destination-empty');
-  const destinationSearch = document.getElementById('destination-search');
+  const destinationWrap = document.getElementById('destination-dropdown');
+  const destinationBtn = document.getElementById('destination-btn');
+  const destinationPanel = document.getElementById('destination-panel');
+  const destinationLabel = document.getElementById('destination-label');
+  const destinationManualWrap = document.getElementById('destination-manual-wrap');
+  const destinationManual = document.getElementById('destination-manual');
   const startInput = document.getElementById('travel-start');
   const endInput = document.getElementById('travel-end');
   const duration = document.getElementById('trip-duration');
@@ -20,9 +23,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const submitButton = document.getElementById('enquiry-submit');
   const status = document.getElementById('enquiry-status');
   const phone = document.getElementById('customer-phone');
-  let destinations = [];
-  let destinationsLoaded = false;
-  let destinationsFailed = false;
+  let placesByState = {};
+  let selectedDestination = '';
+  let destinationIsManual = false;
   let requestId = crypto.randomUUID();
   let submitting = false;
   let submitted = false;
@@ -32,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
   endInput.min = today;
   states.forEach(name => stateSelect.add(new Option(name, name)));
 
-  const getSelectedDestination = () => destinations.find(place => place.id === form.elements.destinationId?.value);
+  const getSelectedDestination = () => selectedDestination ? { name: selectedDestination } : null;
   const normalizedPhone = () => phone.value.replace(/[\s().-]/g, '');
   const validPhone = () => /^\+[1-9]\d{7,14}$/.test(normalizedPhone());
   const datesValid = () => Boolean(startInput.value && endInput.value && startInput.value >= today && endInput.value >= startInput.value);
@@ -68,7 +71,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function clearDependentFields() {
     submitted = false;
-    form.querySelectorAll('input[name="destinationId"]').forEach(input => { input.checked = false; });
+    selectedDestination = '';
+    destinationIsManual = false;
+    destinationLabel.textContent = 'Select a destination';
+    destinationWrap.classList.remove('is-filled', 'open');
+    destinationPanel.hidden = true;
+    destinationBtn.setAttribute('aria-expanded', 'false');
+    destinationManual.value = '';
+    destinationManualWrap.hidden = true;
     startInput.value = '';
     endInput.value = '';
     duration.textContent = '';
@@ -79,7 +89,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('phone-error').textContent = '';
     document.getElementById('email-error').textContent = '';
     document.getElementById('travellers-error').textContent = '';
-    destinationSearch.value = '';
     datesStep.hidden = true;
     contactStep.hidden = true;
     status.textContent = '';
@@ -87,65 +96,71 @@ document.addEventListener('DOMContentLoaded', () => {
     updateProgress();
   }
 
-  function renderDestinationChoices() {
-    const state = stateSelect.value;
-    if (!destinationsLoaded) {
-      destinationEmpty.hidden = true;
-      destinationGrid.hidden = false;
-      destinationGrid.setAttribute('aria-busy', 'true');
-      destinationGrid.innerHTML = '<span class="destination-skeleton" aria-hidden="true"></span>'.repeat(2);
-      return;
-    }
-    destinationGrid.removeAttribute('aria-busy');
-    if (destinationsFailed) {
-      destinationGrid.hidden = true;
-      destinationEmpty.hidden = false;
-      destinationEmpty.innerHTML = 'Destinations could not be loaded. Please call <a href="tel:+919135839746">9135839746</a> and our team can discuss your trip.';
-      return;
-    }
-    const selectedId = form.elements.destinationId?.value;
-    const query = destinationSearch.value.trim().toLocaleLowerCase();
-    const matches = destinations.filter(place => place.state === state &&
-      [place.name, ...(place.aliases || []), ...(place.categories || []), ...(place.tags || []), place.description].filter(Boolean).join(' ').toLocaleLowerCase().includes(query));
-    destinationGrid.innerHTML = matches.map(place => {
-      const image = place.image_url
-        ? `<img src="${escapeHTML(place.image_url)}" alt="${escapeHTML(place.image_alt || `Scenery at ${place.name}`)}" width="128" height="142" loading="lazy" decoding="async">`
-        : '<span class="destination-placeholder" aria-hidden="true"><i class="fas fa-map-marked-alt"></i></span>';
-      const category = (place.categories || []).slice(0, 2).map(value => `<span class="destination-category">${escapeHTML(value.replace(/[-_]/g, ' '))}</span>`).join('');
-      return `<label class="destination-choice"><input type="radio" name="destinationId" value="${escapeHTML(place.id)}" required><span class="destination-choice-card">${image}<span class="destination-choice-copy"><strong>${escapeHTML(place.name)}</strong><span class="destination-choice-location">${escapeHTML([place.city, place.district, place.state].filter(Boolean).join(', '))}</span><span class="destination-choice-description">${escapeHTML(place.description)}</span><span class="destination-categories">${category}</span></span></span></label>`;
-    }).join('');
-    if (selectedId) {
-      const restore = destinationGrid.querySelector(`input[name="destinationId"][value="${CSS.escape(selectedId)}"]`);
-      if (restore) restore.checked = true;
-    }
-    destinationEmpty.hidden = matches.length > 0;
-    destinationGrid.hidden = matches.length === 0;
-    if (!matches.length) destinationEmpty.innerHTML = destinations.some(place => place.state === state)
-      ? 'No matching destination. Try another name or alias.'
-      : `We don’t have a verified destination for ${state} yet. Please call <a href="tel:+919135839746">9135839746</a> and our team can discuss your trip.`;
+  function closeDestinationPanel() {
+    destinationPanel.hidden = true;
+    destinationWrap.classList.remove('open');
+    destinationBtn.setAttribute('aria-expanded', 'false');
   }
-
+  function chooseDestination(name, manual) {
+    destinationIsManual = manual;
+    selectedDestination = manual ? destinationManual.value.trim() : name;
+    destinationLabel.textContent = manual ? 'Type manually' : name;
+    destinationManualWrap.hidden = !manual;
+    destinationWrap.classList.toggle('is-filled', Boolean(selectedDestination));
+    destinationPanel.querySelectorAll('button').forEach(x => x.classList.toggle('selected', x.dataset.value === (manual ? '__manual__' : name)));
+    closeDestinationPanel();
+    if (manual) destinationManual.focus();
+    if (selectedDestination) {
+      datesStep.hidden = false;
+      datesStep.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    }
+    updateProgress();
+  }
+  function renderDestinationChoices() {
+    const places = placesByState[stateSelect.value] || [];
+    destinationPanel.innerHTML = '';
+    const manualBtn = document.createElement('button');
+    manualBtn.type = 'button';
+    manualBtn.className = 'destination-option destination-manual-option';
+    manualBtn.dataset.value = '__manual__';
+    manualBtn.textContent = '✍️ Type manually';
+    destinationPanel.append(manualBtn);
+    places.forEach(name => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'destination-option';
+      b.dataset.value = name;
+      b.textContent = name;
+      destinationPanel.append(b);
+    });
+  }
+  destinationBtn.addEventListener('click', () => {
+    const willOpen = destinationPanel.hidden;
+    if (willOpen) renderDestinationChoices();
+    destinationPanel.hidden = !willOpen;
+    destinationWrap.classList.toggle('open', willOpen);
+    destinationBtn.setAttribute('aria-expanded', String(willOpen));
+  });
+  destinationPanel.addEventListener('click', event => {
+    const btn = event.target.closest('button[data-value]');
+    if (!btn) return;
+    if (btn.dataset.value === '__manual__') chooseDestination('', true);
+    else chooseDestination(btn.dataset.value, false);
+  });
+  document.addEventListener('click', event => {
+    if (!destinationWrap.contains(event.target)) closeDestinationPanel();
+  });
+  destinationManual.addEventListener('input', () => {
+    if (!destinationIsManual) return;
+    selectedDestination = destinationManual.value.trim();
+    destinationWrap.classList.toggle('is-filled', Boolean(selectedDestination));
+    if (selectedDestination) datesStep.hidden = false;
+    updateProgress();
+  });
   stateSelect.addEventListener('change', () => {
     clearDependentFields();
-    destinationGrid.innerHTML = '';
     destinationStep.hidden = !stateSelect.value;
     if (stateSelect.value) renderDestinationChoices();
-  });
-  let searchTimer;
-  destinationSearch.addEventListener('input', () => {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(renderDestinationChoices, 150);
-  });
-  destinationGrid.addEventListener('change', event => {
-    if (event.target.name !== 'destinationId') return;
-    startInput.value = '';
-    endInput.value = '';
-    duration.textContent = '';
-    dateError.textContent = '';
-    datesStep.hidden = false;
-    contactStep.hidden = true;
-    datesStep.scrollIntoView({behavior: 'smooth', block: 'nearest'});
-    updateProgress();
   });
 
   function validateDates() {
@@ -193,7 +208,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const payload = {
       requestId,
       state: stateSelect.value,
-      destinationId: place.id,
+      destinationName: place.name,
+      destinationSource: destinationIsManual ? 'manual' : 'listed',
       startDate: startInput.value,
       endDate: endInput.value,
       name: document.getElementById('customer-name').value.trim(),
@@ -297,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const otherBtn = document.createElement('button');
     otherBtn.type = 'button'; otherBtn.className = 'travellers-other-option';
-    otherBtn.textContent = 'Other (25 se zyada)'; otherBtn.dataset.value = 'other';
+    otherBtn.textContent = 'Other (more than 25)'; otherBtn.dataset.value = 'other';
     travellersPanel.append(grid, otherBtn);
     const closePanel = () => {
       travellersPanel.hidden = true;
@@ -347,9 +363,9 @@ document.addEventListener('DOMContentLoaded', () => {
     mark();
   });
 
-  fetch('/data/destinations.published.json', { signal: AbortSignal.timeout(10000) })
-    .then(response => { if (!response.ok) throw new Error('Destination data unavailable'); return response.json(); })
-    .then(data => { destinations = Array.isArray(data) ? data.filter(place => place.verification_status === 'verified') : []; })
-    .catch(() => { destinations = []; destinationsFailed = true; })
-    .finally(() => { destinationsLoaded = true; if (stateSelect.value) renderDestinationChoices(); });
+  fetch('/data/places.json', { signal: AbortSignal.timeout(10000) })
+    .then(response => { if (!response.ok) throw new Error('Places data unavailable'); return response.json(); })
+    .then(data => { placesByState = data && typeof data === 'object' ? data : {}; })
+    .catch(() => { placesByState = {}; })
+    .finally(() => { if (stateSelect.value) renderDestinationChoices(); });
 });
