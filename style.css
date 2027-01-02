@@ -258,7 +258,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
 .hero-bg {
   position: absolute;
   inset: 0;
-  background-image: url('images/hero_van.jpg');
+  background-image: url('images/hero_van.webp');
   background-size: cover;
   background-position: center;
   transform: scale(1.05);
@@ -1429,7 +1429,7 @@ button { cursor: pointer; border: none; background: none; font-family: var(--fon
   align-items: center;
 }
 .hero-bg {
-  background-image: url('images/hero_van.jpg');
+  background-image: url('images/hero_van.webp');
   background-position: center;
   transform: none;
   animation: none;
