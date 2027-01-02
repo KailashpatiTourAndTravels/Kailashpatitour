@@ -1,6 +1,6 @@
 {
   "name": "kailashpati-tour-travels",
-  "version": "2.1.5",
+  "version": "2.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,7 +11,10 @@
     "publish:destinations": "node scripts/validate-destinations.mjs --publish",
     "test": "node --test",
     "predev": "node scripts/validate-destinations.mjs --publish",
-    "dev": "npx serve ."
+    "dev": "npx serve .",
+    "backup": "node scripts/backup-redis.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "p95": "node scripts/p95.mjs"
   },
   "dependencies": {
     "@upstash/redis": "^1.40.0"

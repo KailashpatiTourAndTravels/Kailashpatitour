@@ -1991,7 +1991,7 @@ footer{background:linear-gradient(160deg,#071627,#0B2A4A 60%,#431407)}
 /* WhatsApp one-tap booking confirmation (enquiry success) */
 .whatsapp-confirm{display:inline-flex;align-items:center;gap:.5rem;margin-top:.75rem;padding:.9rem 1.6rem;font-size:1.05rem;font-weight:700;border-radius:999px;background:linear-gradient(135deg,#25d366,#128c4a);color:#fff!important;box-shadow:0 10px 24px rgba(18,140,74,.35);transition:transform .2s ease,box-shadow .2s ease}
 .whatsapp-confirm:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(18,140,74,.45)}
-.site-version{text-align:center;font-size:.78rem;letter-spacing:.08em;opacity:.65;margin:0;padding:.6rem 0 1rem;color:inherit}
+.site-version{text-align:center;font-size:.78rem;letter-spacing:.08em;opacity:1;margin:0;padding:.6rem 0 1rem;color:#FDBA74;font-weight:700}
 
 
 /* Google rating badge */
@@ -2005,7 +2005,7 @@ footer{background:linear-gradient(160deg,#071627,#0B2A4A 60%,#431407)}
 .google-rating-text small{opacity:.65}
 .google-rating-cta{margin-left:auto;font-weight:700;color:#2563eb;white-space:nowrap}
 @media(max-width:560px){.google-rating-badge{gap:.7rem;padding:.85rem 1rem}.google-rating-cta{display:none}.google-rating-main strong{font-size:1.3rem}}
-.google-review-ask{text-align:center;margin:-1rem auto 2rem;opacity:.9}
+.google-review-ask{text-align:center;margin:-1rem auto 2rem;opacity:1;color:#E7EDF5}
 .google-review-ask a{font-weight:700;color:#fbbf24;text-decoration:none}
 .google-review-ask a:hover{text-decoration:underline}
 
@@ -2250,3 +2250,22 @@ footer{background:linear-gradient(160deg,#071627,#0B2A4A 60%,#431407)}
   footer,.footer{padding-bottom:96px}
   .site-version{color:#FDBA74;font-weight:700;opacity:1;margin:8px 0 0}
 }
+
+/* 32-prompts Looks Good: skeletons, CLS, view transitions (2027-01-02) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
+html{scrollbar-gutter:stable}
+i.fas,i.fab{display:inline-block;min-width:1em;text-align:center}
+.destination-skeleton{display:block;min-height:142px;border-radius:16px;background:linear-gradient(100deg,#e8e2d6 40%,#f5efe3 50%,#e8e2d6 60%);background-size:200% 100%;animation:ktt-shimmer 1.4s infinite}
+.review-skeleton{min-height:258px}
+.review-distribution{min-height:118px}
+.review-stars-display{min-height:1.32rem}
+.review-retry{margin-left:8px;padding:6px 14px;border:1px solid rgba(255,255,255,.35);border-radius:99px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+@media (max-width:600px){.destination-skeleton{min-height:128px}}
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+  .destination-skeleton{animation:none}
+}
+
+/* Testing fixes: hidden steps really hidden (2027-01-02) */
+.enquiry-step[hidden]{display:none !important}

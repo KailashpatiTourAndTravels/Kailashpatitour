@@ -1,10 +1,11 @@
 import { Redis } from '@upstash/redis';
 import { createAdminReviewsHandler } from './reviews-service.mjs';
+import { observe, log } from '../lib/observe.mjs';
 
 function getHandler() {
   if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) return null;
   const redis = new Redis({ url: process.env.UPSTASH_REDIS_REST_URL, token: process.env.UPSTASH_REDIS_REST_TOKEN });
-  return createAdminReviewsHandler({ store: redis, env: process.env });
+  return observe('/api/reviews-admin', createAdminReviewsHandler({ store: redis, env: process.env }));
 }
 
 export default async function handler(req, res) {
@@ -25,7 +26,7 @@ export default async function handler(req, res) {
     response.headers.forEach((value, key) => res.setHeader(key, value));
     res.send(await response.text());
   } catch (error) {
-    console.error('Review admin endpoint failed:', error?.name || 'UnknownError');
+    log('error', 'reviews_admin_endpoint_failed', { errorName: error?.name || 'UnknownError' });
     res.status(503).json({ error: 'Review management is temporarily unavailable.' });
   }
 }

@@ -25,8 +25,8 @@
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
   <!-- ======================================= -->
 
-  <link rel="stylesheet" href="style.css?v=20270102-17" />
-  <link rel="preload" as="image" href="images/urbania-front.webp" fetchpriority="high" />
+  <link rel="stylesheet" href="style.css?v=20270102-18" />
+  <link rel="preload" as="image" href="images/hero_van.jpg" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Calistoga&family=Poppins:wght@400;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
@@ -130,7 +130,7 @@
 <header id="navbar">
   <div class="container navbar-inner">
     <a href="#home" class="logo-wrap">
-      <img src="images/logo.jpg" alt="Kailashpati Tour and Travels Logo" class="logo-img" />
+      <img src="images/logo.jpg" alt="Kailashpati Tour and Travels Logo" class="logo-img" width="512" height="512" />
       <div class="logo-text">
         <span class="logo-main">कैलाशपति</span>
         <span class="logo-sub">Tour &amp; Travels</span>
@@ -298,7 +298,7 @@
       <article class="vehicle-card" data-vehicle-card="urbania">
         <div class="vehicle-img-wrap">
           <div class="urbania-slider" id="urbania-slider" aria-label="Force Urbania photos">
-            <img src="images/urbania-front.webp" alt="Kailashpati Tour and Travels Force Urbania front view" width="1280" height="960" class="active">
+            <img src="images/urbania-front.webp" alt="Kailashpati Tour and Travels Force Urbania front view" width="966" height="1280" loading="lazy" decoding="async" class="active">
             <img src="images/urbania-side.webp" alt="Force Urbania 17-seater side view" width="1280" height="960" loading="lazy">
             <img src="images/urbania-interior.webp" alt="Force Urbania luxury push-back seats interior" width="1280" height="960" loading="lazy">
             <div class="urbania-dots"><button type="button" class="active" aria-label="Show front photo"></button><button type="button" aria-label="Show side photo"></button><button type="button" aria-label="Show interior photo"></button></div>
@@ -384,7 +384,7 @@
       <h2>Discover Your Next Journey</h2>
       <p>Choose a destination and share your travel plans. Our team will discuss the itinerary, availability and quotation with you.</p>
     </header>
-    <form id="travel-enquiry-form" class="travel-enquiry-form" novalidate></div>
+    <form id="travel-enquiry-form" class="travel-enquiry-form" novalidate>
       <div class="enquiry-step enquiry-step-first">
         <span class="step-number">01</span>
         <div class="step-content">
@@ -511,7 +511,7 @@
 <section id="about" class="section about-section">
   <div class="container about-inner">
     <div class="about-img-wrap">
-      <img src="images/deoghar_temple.jpg" alt="Deoghar Baidyanath Dham Temple – Kailashpati Tours" loading="lazy" />
+      <img src="images/deoghar_temple.jpg" alt="Deoghar Baidyanath Dham Temple – Kailashpati Tours" width="1360" height="759" loading="lazy" decoding="async" />
       <div class="about-badge-box" data-i18n-html="about-badge"><span>10+</span> Years of Trusted Service</div>
     </div>
     <div class="about-content">
@@ -566,7 +566,7 @@
 
     <div class="review-carousel" aria-label="Latest approved customer reviews">
       <button class="review-arrow" type="button" id="review-prev" aria-label="Previous reviews"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
-      <div class="review-viewport"><div class="review-track" id="review-track" aria-live="polite"></div></div>
+      <div class="review-viewport"><div class="review-track" id="review-track" aria-live="polite" aria-busy="true"><div class="review-card review-skeleton" aria-hidden="true"></div><div class="review-card review-skeleton" aria-hidden="true"></div><div class="review-card review-skeleton" aria-hidden="true"></div><div class="review-card review-skeleton" aria-hidden="true"></div><div class="review-card review-skeleton" aria-hidden="true"></div></div></div>
       <button class="review-arrow" type="button" id="review-next" aria-label="Next reviews"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
     </div>
     <div class="review-dots" id="review-dots" aria-label="Review pages"></div>
@@ -581,7 +581,7 @@
           <li><span class="review-benefit-icon"><i class="fas fa-users" aria-hidden="true"></i></span><span><strong>Build community</strong><small>Support genuine reviews</small></span></li>
           <li><span class="review-benefit-icon"><i class="fas fa-heart" aria-hidden="true"></i></span><span><strong>Improve our services</strong><small>Your feedback helps us grow</small></span></li>
         </ul>
-        <img class="review-travel-art" src="/images/review-travel-illustration.jpg" alt="" loading="lazy" decoding="async">
+        <img class="review-travel-art" src="/images/review-travel-illustration.jpg" alt="" width="960" height="640" loading="lazy" decoding="async">
       </aside>
       <form id="customer-review-form" class="customer-review-form" novalidate>
         <label class="review-honey" aria-hidden="true">Leave blank<input name="website" tabindex="-1" autocomplete="off"></label>
@@ -765,7 +765,7 @@
   </div>
   <div class="container footer-grid">
     <div class="footer-brand">
-      <img src="images/logo.jpg" alt="Kailashpati Logo" class="footer-logo" />
+      <img src="images/logo.jpg" alt="Kailashpati Logo" class="footer-logo" width="512" height="512" loading="lazy" decoding="async" />
       <div class="footer-brand-text">
         <span class="footer-name">कैलाशपति</span>
         <span class="footer-subtitle">Tour &amp; Travels</span>
@@ -818,7 +818,7 @@
       </div>
     </div>
   </div>
-  <p class="site-version">Version v2.1.5</p>
+  <p class="site-version">Version v2.2.0</p>
 </footer>
 
 <!-- ===== MOBILE CTA BAR ===== -->
@@ -833,8 +833,8 @@
   </a>
 </div>
 
-<script src="enquiry.js?v=20270102-3" defer></script>
-<script src="app.js?v=20270102-2" charset="utf-8" defer></script>
-<script src="reviews.js" defer></script>
+<script src="enquiry.js?v=20270102-4" defer></script>
+<script src="app.js?v=20270102-3" charset="utf-8" defer></script>
+<script src="reviews.js?v=20270102-1" defer></script>
 </body>
 </html>

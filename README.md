@@ -34,3 +34,20 @@ The repository contains `netlify.toml` and `vercel.json` deployment configuratio
 ## Customer reviews
 
 Customer review submissions are stored as pending records in the existing Upstash Redis store and are not displayed publicly until an administrator approves them. The public `/api/reviews` endpoint returns approved reviews and calculates the average and star distribution from those records only. The administrator interface is at `/admin-reviews.html`; configure `REVIEWS_ADMIN_PASSWORD` (at least 16 characters) and preferably a separate random `REVIEWS_SESSION_SECRET` (at least 32 characters) in the hosting environment. The admin session is signed, HTTP-only, SameSite strict, and expires after eight hours. Submissions are text-only; customer photo uploads are not enabled. The previous hardcoded testimonials were removed from the public review section because their authenticity could not be confirmed from the repository.
+
+## Operations
+
+- Health: `GET /api/health` returns version + Redis latency (single sample, not p95).
+- Logs: API routes emit one structured JSON line per request (`http_request` with
+  `durationMs`, `requestId`, `traceId`; never PII). p95 from exported logs: `npm run p95`.
+- Backup: `npm run backup` writes `backups/backup-<ts>.json` (contains customer PII —
+  keep private, never commit). Run monthly and before hosting/Redis changes.
+  Restore is dry-run by default; add `--apply` to write.
+- Smoke after deploy: `npm run smoke -- https://www.kaliashpatitourandtravels.com`
+
+## Rollback
+
+Code rollback does not touch Redis data (additive JSON schema).
+Vercel: Deployments → previous deployment → Promote/Rollback.
+Netlify: Deploys → previous deploy → Publish deploy.
+Then verify with the smoke script above.

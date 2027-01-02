@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createEnquiryHandler } from '../netlify/functions/enquiry-service.mjs';
+import { observe, log } from '../lib/observe.mjs';
 
 // @upstash/redis reads UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN from env automatically
 const kv = new Redis({
@@ -42,6 +43,10 @@ const store = {
   async expire(key, seconds) {
     return await kv.expire(key, seconds);
   },
+
+  async ttl(key) {
+    return await kv.ttl(key);
+  },
 };
 
 // ── Load destinations from filesystem ─────────────────────────────────────
@@ -51,16 +56,16 @@ try {
   const raw = await readFile(destinationsPath, 'utf-8');
   destinations = JSON.parse(raw);
 } catch (err) {
-  console.error('Failed to load destinations.published.json:', err?.message);
+  log('error', 'destinations_load_failed', { errorName: err?.name || 'UnknownError' });
   destinations = [];
 }
 
 // ── Build the Fetch-API-based handler from enquiry-service ─────────────────
-const enquiryHandler = createEnquiryHandler({
+const enquiryHandler = observe('POST /api/enquiries', createEnquiryHandler({
   store,
   destinations,
   env: process.env,
-});
+}));
 
 // No CORS headers: the enquiry form is same-origin only, so other websites
 // cannot submit enquiries from a visitor's browser.
@@ -121,7 +126,7 @@ export default async function handler(req, res) {
     if (error?.statusCode === 413) {
       return res.status(413).json({ error: 'Enquiry is too large.' });
     }
-    console.error('Travel enquiry endpoint failed:', error?.name || 'UnknownError', error?.message);
+    log('error', 'enquiry_endpoint_failed', { errorName: error?.name || 'UnknownError' });
     res.status(503).json({
       error: 'We could not save your enquiry right now. Please retry or call 9135839746.',
     });

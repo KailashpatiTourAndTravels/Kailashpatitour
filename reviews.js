@@ -86,6 +86,7 @@
   }
 
   function renderReviews(reviews) {
+    track.removeAttribute('aria-busy');
     track.replaceChildren();
     dots.replaceChildren();
     empty.hidden = reviews.length > 0;
@@ -139,7 +140,7 @@
 
   async function loadReviews() {
     try {
-      const response = await fetch(endpoint, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      const response = await fetch(endpoint, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(10000) });
       if (!response.ok) throw new Error('Reviews are temporarily unavailable.');
       const data = await response.json();
       renderStats(data.stats);
@@ -148,7 +149,13 @@
       const emptyDistribution = { 5: { count: 0, percentage: 0 }, 4: { count: 0, percentage: 0 }, 3: { count: 0, percentage: 0 }, 2: { count: 0, percentage: 0 }, 1: { count: 0, percentage: 0 } };
       renderStats({ totalReviews: 0, averageRating: null, distribution: emptyDistribution });
       renderReviews([]);
-      empty.textContent = 'Reviews are temporarily unavailable. Please try again later.';
+      empty.textContent = 'Reviews are temporarily unavailable. ';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'review-retry';
+      retry.textContent = 'Try again';
+      retry.addEventListener('click', loadReviews);
+      empty.append(retry);
     }
   }
 
@@ -195,7 +202,8 @@
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ name: data.get('name'), destination: reviewDestination, rating: data.get('rating'), review: data.get('review'), website: data.get('website') })
+        body: JSON.stringify({ name: data.get('name'), destination: reviewDestination, rating: data.get('rating'), review: data.get('review'), website: data.get('website') }),
+        signal: AbortSignal.timeout(10000)
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Your review could not be submitted.');
