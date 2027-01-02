@@ -25,7 +25,7 @@
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
   <!-- ======================================= -->
 
-  <link rel="stylesheet" href="style.css?v=20270102-19" />
+  <link rel="stylesheet" href="style.css?v=20270103-1" />
   <link rel="preload" as="image" href="images/hero_van.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -400,9 +400,15 @@
         <span class="step-number">02</span>
         <div class="step-content">
           <h3 class="field-label" id="destination-step-title">Choose a destination <span aria-hidden="true">*</span></h3>
-          <label class="destination-search"><i class="fas fa-search" aria-hidden="true"></i><span class="sr-only">Search destinations and aliases</span><input id="destination-search" type="search" placeholder="Search destination or another name" autocomplete="off"></label>
-          <div class="destination-grid enquiry-destination-grid" id="destination-grid" role="group" aria-label="Available destinations"></div>
-          <p class="destination-empty" id="destination-empty" hidden>No verified destinations are listed for this state yet. Please call us at <a href="tel:+919135839746">9135839746</a> and we can discuss your destination.</p>
+          <p class="field-help">Pick a famous place, or type your own.</p>
+          <div class="destination-dropdown" id="destination-dropdown">
+            <button type="button" class="destination-btn" id="destination-btn" aria-haspopup="listbox" aria-expanded="false">
+              <span id="destination-label">Select a destination</span>
+              <span class="destination-arrow" aria-hidden="true">▾</span>
+            </button>
+            <div class="destination-panel" id="destination-panel" role="listbox" hidden></div>
+          </div>
+          <label class="form-field destination-manual" id="destination-manual-wrap" hidden><span>Type destination name <b aria-hidden="true">*</b></span><input id="destination-manual" type="text" maxlength="80" placeholder="Type destination name" autocomplete="off"></label>
         </div>
       </section>
 
@@ -818,7 +824,7 @@
       </div>
     </div>
   </div>
-  <p class="site-version">Version v2.2.0</p>
+  <p class="site-version">Version v2.2.1</p>
 </footer>
 
 <!-- ===== MOBILE CTA BAR ===== -->
@@ -833,7 +839,7 @@
   </a>
 </div>
 
-<script src="enquiry.js?v=20270102-4" defer></script>
+<script src="enquiry.js?v=20270103-1" defer></script>
 <script src="app.js?v=20270102-3" charset="utf-8" defer></script>
 <script src="reviews.js?v=20270102-1" defer></script>
 </body>

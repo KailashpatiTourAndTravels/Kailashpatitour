@@ -1,6 +1,7 @@
 import { getStore } from '@netlify/blobs';
 import { createEnquiryHandler } from './enquiry-service.mjs';
 import publishedDestinations from '../../data/destinations.published.json' with { type: 'json' };
+import placesByState from '../../data/places.json' with { type: 'json' };
 import { observe, log } from '../../lib/observe.mjs';
 
 export const config = {
@@ -9,7 +10,7 @@ export const config = {
 };
 
 const store = getStore({ name: 'travel-enquiries', region: process.env.BLOBS_REGION || 'ap-southeast-1' });
-const handler = observe('POST /api/enquiries', createEnquiryHandler({ store, destinations: publishedDestinations, env: process.env }));
+const handler = observe('POST /api/enquiries', createEnquiryHandler({ store, destinations: publishedDestinations, placesByState, env: process.env }));
 
 export default async request => {
   try { return await handler(request); }

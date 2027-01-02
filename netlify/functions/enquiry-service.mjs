@@ -32,7 +32,7 @@ async function rateLimitExceeded(store, request) {
   return count > RATE_LIMIT_MAX;
 }
 
-export function validateEnquiry(input, destinations, today) {
+export function validateEnquiry(input, destinations, today, placesByState = {}) {
   const errors = {};
   const name = safeText(input?.name);
   const phone = safeText(input?.phone).replace(/[\s().-]/g, '');
@@ -40,14 +40,20 @@ export function validateEnquiry(input, destinations, today) {
   const requirements = safeText(input?.requirements);
   const state = safeText(input?.state);
   const destinationId = safeText(input?.destinationId);
+  const destinationNameInput = safeText(input?.destinationName);
+  const destinationSource = safeText(input?.destinationSource);
   const startDate = safeText(input?.startDate);
   const endDate = safeText(input?.endDate);
   const travelers = input?.travellers === null || input?.travellers === '' || input?.travellers === undefined ? null : Number(input.travellers);
-  const destination = destinations.find(place => place.id === destinationId && place.state === state && place.verification_status === 'verified');
+  const verifiedDestination = destinations.find(place => place.id === destinationId && place.state === state && place.verification_status === 'verified');
+  const listedPlaces = Array.isArray(placesByState?.[state]) ? placesByState[state] : [];
+  const listedName = destinationSource === 'listed' && listedPlaces.includes(destinationNameInput) ? destinationNameInput : null;
+  const manualName = destinationSource === 'manual' && destinationNameInput.length >= 2 && destinationNameInput.length <= 80 && !/[<>]/.test(destinationNameInput) ? destinationNameInput : null;
+  const destinationName = verifiedDestination?.name || listedName || manualName;
 
   if (!uuidPattern.test(input?.requestId || '')) errors.requestId = 'Refresh the page and try again.';
   if (input?.website) errors.website = 'Invalid submission.';
-  if (!destination) errors.destinationId = 'Choose a verified destination for the selected state.';
+  if (!destinationName) errors.destinationId = 'Choose a destination for the selected state, or type one manually.';
   if (name.length < 2 || name.length > 100) errors.name = 'Enter your name (2 to 100 characters).';
   if (!e164.test(phone)) errors.phone = 'Enter a valid WhatsApp number with country code, such as +91 98765 43210.';
   if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) errors.email = 'Enter a valid email address or leave it blank.';
@@ -63,7 +69,7 @@ export function validateEnquiry(input, destinations, today) {
   return {
     errors,
     enquiry: Object.keys(errors).length ? null : {
-      requestId: input.requestId, state, destinationId, destinationName: destination.name,
+      requestId: input.requestId, state, destinationId: verifiedDestination?.id || null, destinationName, destinationSource: verifiedDestination ? 'verified' : destinationSource,
       startDate, endDate, durationDays, name, phone, email: email || null,
       travellers: travelers, requirements: requirements || null, consent: true
     }
@@ -139,7 +145,7 @@ async function notifyOwner(enquiry, reference, createdAt, env) {
   };
 }
 
-export function createEnquiryHandler({ store, destinations, env = {}, now = () => new Date(), uuid = randomUUID, sendNotification = notifyOwner }) {
+export function createEnquiryHandler({ store, destinations, placesByState = {}, env = {}, now = () => new Date(), uuid = randomUUID, sendNotification = notifyOwner }) {
   return async request => {
     if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405);
     const origin = request.headers.get('origin');
@@ -153,7 +159,7 @@ export function createEnquiryHandler({ store, destinations, env = {}, now = () =
     let input;
     try { input = JSON.parse(raw); } catch { return json({ error: 'Enquiry data is invalid.' }, 400); }
     const dateToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now());
-    const { errors, enquiry } = validateEnquiry(input, destinations, dateToday);
+    const { errors, enquiry } = validateEnquiry(input, destinations, dateToday, placesByState);
     if (Object.keys(errors).length) return json({ error: 'Please correct the highlighted fields.', fields: errors }, 400);
 
     const expiresAt = new Date(now().getTime() + RECORD_TTL_SECONDS * 1000).toISOString();

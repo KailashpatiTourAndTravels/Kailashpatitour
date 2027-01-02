@@ -51,19 +51,27 @@ const store = {
 
 // ── Load destinations from filesystem ─────────────────────────────────────
 const destinationsPath = resolve(__dirname, '..', 'data', 'destinations.published.json');
+const placesPath = resolve(__dirname, '..', 'data', 'places.json');
 let destinations;
+let placesByState;
 try {
-  const raw = await readFile(destinationsPath, 'utf-8');
-  destinations = JSON.parse(raw);
+  destinations = JSON.parse(await readFile(destinationsPath, 'utf-8'));
 } catch (err) {
   log('error', 'destinations_load_failed', { errorName: err?.name || 'UnknownError' });
   destinations = [];
+}
+try {
+  placesByState = JSON.parse(await readFile(placesPath, 'utf-8'));
+} catch (err) {
+  log('error', 'places_load_failed', { errorName: err?.name || 'UnknownError' });
+  placesByState = {};
 }
 
 // ── Build the Fetch-API-based handler from enquiry-service ─────────────────
 const enquiryHandler = observe('POST /api/enquiries', createEnquiryHandler({
   store,
   destinations,
+  placesByState,
   env: process.env,
 }));
 

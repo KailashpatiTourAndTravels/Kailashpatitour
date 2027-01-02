@@ -2239,6 +2239,23 @@ footer{background:linear-gradient(160deg,#071627,#0B2A4A 60%,#431407)}
 .travellers-other-option.selected{background:linear-gradient(135deg,#FB923C,#EA580C);color:#fff}
 @media (prefers-reduced-motion:reduce){.travellers-panel{animation:none}.travellers-arrow{transition:none}}
 
+/* Premium destination dropdown (2027-01-03) */
+.explore-section{position:relative;z-index:5}
+.destination-dropdown{position:relative;z-index:70}
+.destination-btn{width:100%;min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border:1px solid #dcdedc;border-radius:12px;background:linear-gradient(180deg,#fff,#FFF9F1);font:inherit;font-weight:600;color:#24344a;cursor:pointer;box-shadow:0 4px 14px rgba(15,35,66,.06);text-align:left}
+.destination-btn:focus-visible{outline:3px solid rgba(234,88,12,.25);border-color:#EA580C}
+.destination-dropdown.is-filled .destination-btn{border-color:#16A34A;box-shadow:0 0 0 3px rgba(22,163,74,.18);background:#F2FBF5}
+.destination-dropdown.is-filled .destination-btn::after{content:"✓";flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#16A34A;color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center;animation:fillPop .35s ease}
+.destination-arrow{color:#EA580C;font-size:1rem;transition:transform .25s}
+.destination-dropdown.open .destination-arrow{transform:rotate(180deg)}
+.destination-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:#fff;border:1px solid #EDE6DA;border-radius:16px;box-shadow:0 22px 44px rgba(15,35,66,.20);padding:8px;max-height:300px;overflow:auto;animation:ddPop .22s ease}
+.destination-option{width:100%;min-height:42px;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid transparent;border-radius:11px;background:#FFFBF5;font:inherit;font-weight:600;color:#24344a;cursor:pointer;text-align:left}
+.destination-option + .destination-option{margin-top:6px}
+.destination-option:hover,.destination-option.selected{background:linear-gradient(135deg,#FB923C,#EA580C);color:#fff;border-color:#EA580C}
+.destination-manual-option{border:1px dashed #EA580C;background:#FFF7ED;font-weight:800;color:#C2410C}
+.destination-manual{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.destination-panel{animation:none}.destination-arrow{transition:none}.destination-dropdown.is-filled .destination-btn::after{animation:none}}
+
 /* FAQ gap kam + version dikhe (2027-01-02) */
 @media (max-width:760px){
   .faq-section{padding:32px 0}
