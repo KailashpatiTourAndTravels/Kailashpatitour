@@ -165,6 +165,8 @@ const translations = {
     'nav-pricing':      'Pricing',
     'nav-about':        'About Us',
     'nav-contact':      'Contact Us',
+    'nav-reviews':      'Reviews',
+    'nav-baidyanath':   'Baidyanath Dham Taxi',
     'nav-book':         'Book Now',
     // HERO
     'hero-badge':       'Baba Baidyanath Dham, Deoghar',
@@ -394,6 +396,8 @@ const translations = {
     'nav-pricing':      'मूल्य',
     'nav-about':        'हमारे बारे में',
     'nav-contact':      'संपर्क करें',
+    'nav-reviews':      'समीक्षाएं',
+    'nav-baidyanath':   'बैद्यनाथ धाम टैक्सी',
     'nav-book':         'अभी बुक करें',
     // HERO
     'hero-badge':       'बाबा बैद्यनाथ धाम, देवघर',
@@ -745,6 +749,45 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.style.overflow = '';
     }
   });
+
+  // ── FLOATING PILL NAVBAR ──────────────────────────────
+  const pill = nav.querySelector('.nav-pill');
+  const pillLinks = [...nav.querySelectorAll('a')];
+  let activeLink = pillLinks[0];
+  const movePill = (link) => {
+    if (!pill || !link) return;
+    pill.style.width = link.offsetWidth + 'px';
+    pill.style.transform = `translateX(${link.offsetLeft}px)`;
+    pill.style.opacity = '1';
+  };
+  const setActive = (link) => {
+    activeLink = link;
+    pillLinks.forEach(l => l.classList.toggle('active', l === link));
+    movePill(link);
+  };
+  pillLinks.forEach(link => {
+    link.addEventListener('mouseenter', () => movePill(link));
+    link.addEventListener('focus', () => movePill(link));
+    link.addEventListener('click', () => setActive(link));
+  });
+  nav.addEventListener('mouseleave', () => movePill(activeLink));
+  window.addEventListener('resize', () => movePill(activeLink), { passive: true });
+  // Active section on scroll
+  const sectionLinks = pillLinks.filter(l => (l.getAttribute('href') || '').startsWith('#'));
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const link = sectionLinks.find(l => l.getAttribute('href') === '#' + e.target.id);
+        if (link && link !== activeLink) setActive(link);
+      }
+    });
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  sectionLinks.forEach(l => {
+    const sec = document.querySelector(l.getAttribute('href'));
+    if (sec) spy.observe(sec);
+  });
+  requestAnimationFrame(() => setActive(activeLink));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => movePill(activeLink));
 
   // ── FAQ ACCORDION ─────────────────────────────────────
   document.querySelectorAll('.faq-q').forEach(btn => {
