@@ -25,7 +25,7 @@
   <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=()" />
   <!-- ======================================= -->
 
-  <link rel="stylesheet" href="style.css?v=20270103-1" />
+  <link rel="stylesheet" href="style.css?v=20270103-2" />
   <link rel="preload" as="image" href="images/hero_van.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -99,33 +99,6 @@
   <span data-i18n="wa-float-text">Book Now</span>
 </a>
 
-<!-- ===== TOP BAR ===== -->
-<div class="topbar">
-  <div class="container topbar-inner">
-    <div class="topbar-left">
-      <i class="fas fa-map-marker-alt"></i>
-      <span data-i18n="topbar-location">Mahalaxmi Nagar, Karnibag, Deoghar, Jharkhand</span>
-    </div>
-    <div class="topbar-right">
-      <a href="tel:+919135839746"><i class="fas fa-phone"></i> +91-9135839746</a>
-      <a href="tel:+919973513731"><i class="fas fa-phone"></i> +91-9973513731</a>
-      <a href="https://wa.me/919973513731" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-      <a href="https://instagram.com/kailashpatitourandtravel" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-      <a href="https://www.facebook.com/share/1CbWrSrzbw/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-
-      <!-- ===== LANGUAGE TOGGLE ===== -->
-      <div class="lang-toggle" role="group" aria-label="Choose language">
-        <button id="lang-en" class="lang-btn active" data-lang="en" aria-pressed="true" title="Switch to English">
-          English
-        </button>
-        <button id="lang-hi" class="lang-btn" data-lang="hi" aria-pressed="false" title="हिंदी में देखें">
-          Hindi
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ===== NAVBAR ===== -->
 <header id="navbar">
   <div class="container navbar-inner">
@@ -137,20 +110,25 @@
       </div>
     </a>
     <nav id="main-nav" aria-label="Main navigation">
+      <span class="nav-pill" aria-hidden="true"></span>
       <ul>
         <li><a href="#home"     data-i18n="nav-home">Home</a></li>
         <li><a href="#vehicles" data-i18n="nav-vehicles">Our Vehicles</a></li>
         <li><a href="#services" data-i18n="nav-services">Services</a></li>
-        <li><a href="#destinations" data-i18n="nav-destinations">Destinations</a></li>
         <li><a href="#pricing"  data-i18n="nav-pricing">Pricing</a></li>
-        <li><a href="#about"    data-i18n="nav-about">About Us</a></li>
+        <li><a href="#customer-reviews" data-i18n="nav-reviews">Reviews</a></li>
+        <li><a href="/baidyanath-dham-taxi.html" data-i18n="nav-baidyanath">Baidyanath Dham Taxi</a></li>
         <li><a href="#contact" data-i18n="nav-contact">Contact Us</a></li>
       </ul>
     </nav>
-    <a href="/baidyanath-dham-taxi.html" class="header-temple-link" aria-label="Baidyanath Dham Taxi">
-      <i class="fas fa-place-of-worship header-temple-icon" aria-hidden="true"></i>
-      <span class="header-temple-label"><span>Baidyanath Dham</span><span>Taxi</span></span>
-    </a>
+    <div class="lang-toggle" role="group" aria-label="Choose language">
+        <button id="lang-en" class="lang-btn active" data-lang="en" aria-pressed="true" title="Switch to English">
+          English
+        </button>
+        <button id="lang-hi" class="lang-btn" data-lang="hi" aria-pressed="false" title="हिंदी में देखें">
+          Hindi
+        </button>
+      </div>
     <a href="#booking" class="header-booking"><span data-i18n="nav-book">Book Now</span><span aria-hidden="true">→</span></a>
     <button id="menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="main-nav">
       <span></span><span></span><span></span>
@@ -824,7 +802,7 @@
       </div>
     </div>
   </div>
-  <p class="site-version">Version v2.2.1</p>
+  <p class="site-version">Version v2.2.2</p>
 </footer>
 
 <!-- ===== MOBILE CTA BAR ===== -->
@@ -840,7 +818,7 @@
 </div>
 
 <script src="enquiry.js?v=20270103-1" defer></script>
-<script src="app.js?v=20270102-3" charset="utf-8" defer></script>
+<script src="app.js?v=20270103-1" charset="utf-8" defer></script>
 <script src="reviews.js?v=20270102-1" defer></script>
 </body>
 </html>

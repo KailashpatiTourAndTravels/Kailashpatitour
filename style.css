@@ -2286,3 +2286,89 @@ i.fas,i.fab{display:inline-block;min-width:1em;text-align:center}
 
 /* Testing fixes: hidden steps really hidden (2027-01-02) */
 .enquiry-step[hidden]{display:none !important}
+
+/* Compact header + Floating Pill navbar (demo 2027-01-03) */
+.topbar{padding:4px 0;font-size:.72rem}
+.topbar-inner{flex-wrap:nowrap;gap:14px}
+.topbar-left{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.topbar-left span{overflow:hidden;text-overflow:ellipsis}
+.topbar-right{gap:12px;flex:0 0 auto}
+.lang-toggle{margin-left:2px;padding:1px}
+.lang-btn{padding:3px 10px;font-size:.68rem}
+#navbar{padding:7px 0}
+.navbar-inner{gap:16px}
+.logo-wrap{gap:9px;flex:0 0 auto}
+.logo-img{width:42px;height:42px}
+.logo-main{color:#fff;font-size:1.22rem}
+.logo-sub{font-size:.6rem}
+#main-nav{position:relative;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px}
+#main-nav ul{position:relative;z-index:1;gap:2px;flex-wrap:nowrap}
+#main-nav a{color:rgba(255,255,255,.88);font-size:.78rem;font-weight:600;padding:7px 12px;border-radius:999px;white-space:nowrap;display:block}
+#main-nav a:hover{background:transparent;color:#fff;transform:none}
+#main-nav a.active{color:#fff}
+.nav-pill{position:absolute;top:4px;left:0;height:calc(100% - 8px);width:0;border-radius:999px;background:var(--gradient);box-shadow:0 6px 18px rgba(234,88,12,.45);transition:transform .38s cubic-bezier(.65,0,.25,1.25),width .38s cubic-bezier(.65,0,.25,1.25);opacity:0}
+.header-booking{padding:10px 20px;font-size:.85rem}
+#menu-toggle{display:none !important}
+@media (max-width:1100px){#main-nav a{padding:7px 9px;font-size:.74rem}.logo-main{font-size:1.05rem}}
+@media (max-width:900px){
+  .topbar{font-size:.64rem}
+  .topbar-inner{gap:8px}
+  .topbar-right{gap:8px}
+  .lang-btn{padding:2px 7px;font-size:.62rem}
+  .navbar-inner{flex-wrap:wrap;gap:6px 10px}
+  .logo-img{width:36px;height:36px}
+  .logo-main{font-size:1rem}
+  .logo-sub{font-size:.54rem}
+  .header-booking{margin-left:auto;padding:8px 16px;font-size:.78rem}
+  #main-nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #main-nav::-webkit-scrollbar{display:none}
+  #main-nav ul{width:max-content}
+  #main-nav a{padding:6px 11px;font-size:.74rem}
+}
+@media (max-width:520px){
+  .topbar-left{max-width:104px}
+  .topbar-right>a{font-size:.62rem}
+}
+@media (prefers-reduced-motion:reduce){.nav-pill{transition:none}}
+@media (max-width:900px){
+  #main-nav{position:relative;top:auto;right:auto;height:auto;padding:4px;overflow-y:hidden;border-left:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);box-shadow:none;transition:none}
+  #main-nav ul{flex-direction:row;gap:2px}
+  #main-nav a{width:auto}
+}
+@media (max-width:520px){
+  .topbar-left{max-width:88px;flex:0 1 auto}
+  .topbar-right{gap:7px}
+  .topbar-right>a:nth-child(n+3):nth-child(-n+5){display:none}
+  .lang-btn{padding:2px 6px}
+}
+@media (max-width:520px){.phone-prefix{display:none}.topbar-left{max-width:96px}}
+@media (max-width:520px){
+  .phone-prefix{display:inline}
+  .topbar-left{display:none}
+  .topbar-inner{justify-content:space-between}
+  .topbar-right{width:100%;justify-content:space-between;gap:6px}
+  .topbar-right>a:nth-child(n+3):nth-child(-n+5){display:flex}
+}
+/* Header v2: no topbar, no Call button (Chetan 2027-01-03) */
+#navbar .lang-toggle{flex:0 0 auto;margin-left:auto}
+@media (max-width:900px){
+  #navbar .lang-toggle{margin-left:auto}
+  .header-booking{margin-left:0}
+  }
+@media (max-width:520px){
+  .navbar-inner{gap:6px}
+  .logo-img{width:32px;height:32px}
+  .logo-main{font-size:.92rem}
+  .logo-sub{font-size:.5rem}
+  .lang-btn{padding:2px 6px;font-size:.6rem}
+    .header-booking{padding:8px 12px;font-size:.74rem}
+}
+@media (max-width:520px){
+  #navbar .container{padding-inline:10px}
+  .logo-wrap{gap:6px}
+  .logo-main{font-size:.84rem}
+  .logo-sub{font-size:.46rem;letter-spacing:.6px}
+  .lang-btn{padding:2px 5px;font-size:.57rem;letter-spacing:0}
+    .header-booking{padding:8px 10px;font-size:.7rem;gap:4px}
+}
+@media (max-width:520px){.navbar-inner{gap:5px 4px}.header-booking{padding-inline:8px}}
