@@ -15,6 +15,8 @@ class MemoryStore {
   async del(key) { this.values.delete(key); return 1; }
   async incr(key) { const next = (this.counters.get(key) || 0) + 1; this.counters.set(key, next); return next; }
   async expire() { return 1; }
+  async ttl() { return 60; }
+  async mget(...keys) { return keys.map(k => this.values.get(k) ?? null); }
   async lpush(key, value) { const list = this.lists.get(key) || []; list.unshift(value); this.lists.set(key, list); return list.length; }
   async lrange(key, start, end) { return (this.lists.get(key) || []).slice(start, end < 0 ? undefined : end + 1); }
   async lrem(key, count, value) {
@@ -138,11 +140,53 @@ test('admin authentication gates moderation and approved records update public r
 
 test('admin login rejects wrong passwords and cross-origin moderation', async () => {
   const store = new MemoryStore();
-  const handler = createAdminReviewsHandler({ store, env: { REVIEWS_ADMIN_PASSWORD: 'another-secure-admin-password' } });
+  const handler = createAdminReviewsHandler({ store, env: { REVIEWS_ADMIN_PASSWORD: 'another-secure-admin-password', REVIEWS_SESSION_SECRET: 'a-separate-32-character-session-secret' } });
   const badLogin = await handler(jsonRequest('https://example.com/api/reviews-admin', 'POST', { action: 'login', password: 'wrong-password' }));
   assert.equal(badLogin.status, 401);
   const crossOrigin = new Request('https://example.com/api/reviews-admin', {
     method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://attacker.invalid' }, body: JSON.stringify({ action: 'list' })
   });
   assert.equal((await handler(crossOrigin)).status, 403);
+});
+
+
+test('scrypt hash login works, wrong password fails, moderator cannot delete', async () => {
+  const { scryptSync, randomBytes } = await import('node:crypto');
+  const makeHash = pw => {
+    const salt = randomBytes(16);
+    const hash = scryptSync(pw, salt, 32, { N: 16384, r: 8, p: 1, maxmem: 256 * 1024 * 1024 });
+    return ['scrypt', 16384, 8, 1, salt.toString('base64url'), hash.toString('base64url')].join('$');
+  };
+  const store = new MemoryStore();
+  const env = {
+    REVIEWS_ADMIN_PASSWORD_HASH: makeHash('admin-secret-password'),
+    REVIEWS_MODERATOR_PASSWORD_HASH: makeHash('moderator-password'),
+    REVIEWS_SESSION_SECRET: 'test-session-secret-at-least-32-chars-long'
+  };
+  const admin = createAdminReviewsHandler({ store, env });
+  const login = (password, ip) => admin(jsonRequest('https://example.com/api/reviews-admin', 'POST',
+    { action: 'login', password }, { 'x-real-ip': ip }));
+  assert.equal((await login('wrong-password', '1.1.1.1')).status, 401);
+  const ok = await login('admin-secret-password', '1.1.1.2');
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).role, 'admin');
+  const mod = await login('moderator-password', '1.1.1.3');
+  assert.equal((await mod.json()).role, 'moderator');
+  const cookie = mod.headers.get('set-cookie').split(';')[0];
+  const del = await admin(jsonRequest('https://example.com/api/reviews-admin', 'POST',
+    { action: 'delete', id: '123e4567-e89b-42d3-a456-426614174000' }, { cookie }));
+  assert.equal(del.status, 403);
+});
+
+test('public reviews pagination clamps limit and reports total', async () => {
+  const store = new MemoryStore();
+  for (let i = 1; i <= 8; i++) {
+    const id = `123e4567-e89b-42d3-a456-${String(i).padStart(12, '0')}`;
+    store.values.set(`review:${id}`, { id, name: 'Test', destination: 'Deoghar', rating: 5, review: 'x'.repeat(25), status: 'approved', submittedAt: '2027-01-01T00:00:00Z' });
+    await store.lpush('reviews:approved', id);
+  }
+  const handler = createPublicReviewsHandler({ store });
+  const page = await (await handler(new Request('https://example.com/api/reviews?limit=3&offset=3'))).json();
+  assert.equal(page.reviews.length, 3);
+  assert.deepEqual(page.pagination, { limit: 3, offset: 3, total: 8 });
 });

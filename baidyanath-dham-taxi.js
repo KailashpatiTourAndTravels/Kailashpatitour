@@ -106,7 +106,10 @@
     else selectedDestinations.delete(checkbox.value);
     renderSelected();
   });
+  let searchTimer;
   searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
     const query = searchInput.value.trim().toLocaleLowerCase();
     let matches = 0;
     optionsGroups.querySelectorAll('.destination-choice').forEach((label) => {
@@ -118,6 +121,7 @@
       region.hidden = !Array.from(region.querySelectorAll('.destination-choice')).some((label) => !label.hidden);
     });
     emptySearch.hidden = matches > 0;
+    }, 150);
   });
   document.getElementById('select-all-destinations').addEventListener('click', () => {
     destinations.forEach((destination) => selectedDestinations.add(destination.name));

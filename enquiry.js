@@ -21,6 +21,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const status = document.getElementById('enquiry-status');
   const phone = document.getElementById('customer-phone');
   let destinations = [];
+  let destinationsLoaded = false;
+  let destinationsFailed = false;
   let requestId = crypto.randomUUID();
   let submitting = false;
   let submitted = false;
@@ -87,16 +89,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderDestinationChoices() {
     const state = stateSelect.value;
+    if (!destinationsLoaded) {
+      destinationEmpty.hidden = true;
+      destinationGrid.hidden = false;
+      destinationGrid.setAttribute('aria-busy', 'true');
+      destinationGrid.innerHTML = '<span class="destination-skeleton" aria-hidden="true"></span>'.repeat(2);
+      return;
+    }
+    destinationGrid.removeAttribute('aria-busy');
+    if (destinationsFailed) {
+      destinationGrid.hidden = true;
+      destinationEmpty.hidden = false;
+      destinationEmpty.innerHTML = 'Destinations could not be loaded. Please call <a href="tel:+919135839746">9135839746</a> and our team can discuss your trip.';
+      return;
+    }
+    const selectedId = form.elements.destinationId?.value;
     const query = destinationSearch.value.trim().toLocaleLowerCase();
     const matches = destinations.filter(place => place.state === state &&
       [place.name, ...(place.aliases || []), ...(place.categories || []), ...(place.tags || []), place.description].filter(Boolean).join(' ').toLocaleLowerCase().includes(query));
     destinationGrid.innerHTML = matches.map(place => {
       const image = place.image_url
-        ? `<img src="${escapeHTML(place.image_url)}" alt="${escapeHTML(place.image_alt || `Scenery at ${place.name}`)}" loading="lazy" decoding="async">`
+        ? `<img src="${escapeHTML(place.image_url)}" alt="${escapeHTML(place.image_alt || `Scenery at ${place.name}`)}" width="128" height="142" loading="lazy" decoding="async">`
         : '<span class="destination-placeholder" aria-hidden="true"><i class="fas fa-map-marked-alt"></i></span>';
       const category = (place.categories || []).slice(0, 2).map(value => `<span class="destination-category">${escapeHTML(value.replace(/[-_]/g, ' '))}</span>`).join('');
       return `<label class="destination-choice"><input type="radio" name="destinationId" value="${escapeHTML(place.id)}" required><span class="destination-choice-card">${image}<span class="destination-choice-copy"><strong>${escapeHTML(place.name)}</strong><span class="destination-choice-location">${escapeHTML([place.city, place.district, place.state].filter(Boolean).join(', '))}</span><span class="destination-choice-description">${escapeHTML(place.description)}</span><span class="destination-categories">${category}</span></span></span></label>`;
     }).join('');
+    if (selectedId) {
+      const restore = destinationGrid.querySelector(`input[name="destinationId"][value="${CSS.escape(selectedId)}"]`);
+      if (restore) restore.checked = true;
+    }
     destinationEmpty.hidden = matches.length > 0;
     destinationGrid.hidden = matches.length === 0;
     if (!matches.length) destinationEmpty.innerHTML = destinations.some(place => place.state === state)
@@ -110,7 +131,11 @@ document.addEventListener('DOMContentLoaded', () => {
     destinationStep.hidden = !stateSelect.value;
     if (stateSelect.value) renderDestinationChoices();
   });
-  destinationSearch.addEventListener('input', renderDestinationChoices);
+  let searchTimer;
+  destinationSearch.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderDestinationChoices, 150);
+  });
   destinationGrid.addEventListener('change', event => {
     if (event.target.name !== 'destinationId') return;
     startInput.value = '';
@@ -160,6 +185,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!place) return;
     submitting = true;
     status.textContent = 'Submitting your enquiry…';
+    const btnIcon = submitButton.querySelector('i');
+    submitButton.setAttribute('aria-busy', 'true');
+    if (submitButton.firstChild) submitButton.firstChild.textContent = 'Submitting your enquiry… ';
+    if (btnIcon) btnIcon.className = 'fas fa-spinner fa-spin';
     updateProgress();
     const payload = {
       requestId,
@@ -177,13 +206,16 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     try {
       const response = await fetch('/api/enquiries', {
-        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(15000)
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
         if (result.fields?.phone) document.getElementById('phone-error').textContent = result.fields.phone;
         if (result.fields?.startDate || result.fields?.endDate) dateError.textContent = result.fields.startDate || result.fields.endDate;
-        throw new Error(result.error || 'We could not submit your enquiry. Please try again.');
+        const failure = new Error(result.error || 'We could not submit your enquiry. Please try again.');
+        failure.status = response.status;
+        throw failure;
       }
       requestId = crypto.randomUUID();
       submitted = true;
@@ -203,7 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ].filter(Boolean).join('\n');
       const confirm = document.createElement('a');
       confirm.className = 'btn btn-whatsapp fallback-whatsapp whatsapp-confirm';
-      confirm.href = result.whatsappFallbackUrl || `https://wa.me/919973513731?text=${encodeURIComponent(summary)}`;
+      confirm.href = (result.whatsappFallbackUrl || '').startsWith('https://wa.me/') ? result.whatsappFallbackUrl : `https://wa.me/919973513731?text=${encodeURIComponent(summary)}`;
       confirm.target = '_blank';
       confirm.rel = 'noopener noreferrer';
       confirm.textContent = 'Confirm on WhatsApp';
@@ -215,9 +247,34 @@ document.addEventListener('DOMContentLoaded', () => {
       submitButton.disabled = true;
     } catch (error) {
       status.className = 'enquiry-status error';
-      status.textContent = `${error.message} Your details are still here; you can retry.`;
+      const timedOut = error.name === 'TimeoutError' || error.name === 'AbortError';
+      status.textContent = `${timedOut ? 'Connection is slow.' : error.message} Your details are still here; you can retry.`;
+      // Circuit-breaker-lite fallback: server/platform outage still converts
+      // to a WhatsApp enquiry instead of a dead end (not for validation 400s).
+      if (timedOut || !error.status || error.status >= 500) {
+        const summary = [
+          '🙏 Hello Kailashpati Tour & Travels, I want to submit a travel enquiry.',
+          `👤 Name: ${payload.name}`,
+          `📍 Destination: ${place.name}, ${payload.state}`,
+          `📅 Dates: ${payload.startDate} to ${payload.endDate}`,
+          payload.travellers ? `👥 Travellers: ${payload.travellers}` : null,
+          payload.requirements ? `📝 Requirements: ${payload.requirements}` : null,
+          '✅ Please confirm my booking and share the quotation.'
+        ].filter(Boolean).join('\n');
+        const confirm = document.createElement('a');
+        confirm.className = 'btn btn-whatsapp fallback-whatsapp whatsapp-confirm';
+        confirm.href = `https://wa.me/919973513731?text=${encodeURIComponent(summary)}`;
+        confirm.target = '_blank';
+        confirm.rel = 'noopener noreferrer';
+        confirm.textContent = 'Send on WhatsApp instead';
+        status.append(document.createElement('br'), confirm);
+      }
     } finally {
       submitting = false;
+      submitButton.removeAttribute('aria-busy');
+      if (submitButton.firstChild) submitButton.firstChild.textContent = submitted ? 'Enquiry Submitted ' : 'Submit Travel Enquiry ';
+      const btnIcon = submitButton.querySelector('i');
+      if (btnIcon) btnIcon.className = submitted ? 'fas fa-check' : 'fas fa-arrow-right';
       updateProgress();
     }
   });
@@ -290,8 +347,9 @@ document.addEventListener('DOMContentLoaded', () => {
     mark();
   });
 
-  fetch('/data/destinations.published.json')
+  fetch('/data/destinations.published.json', { signal: AbortSignal.timeout(10000) })
     .then(response => { if (!response.ok) throw new Error('Destination data unavailable'); return response.json(); })
     .then(data => { destinations = Array.isArray(data) ? data.filter(place => place.verification_status === 'verified') : []; })
-    .catch(() => { destinations = []; });
+    .catch(() => { destinations = []; destinationsFailed = true; })
+    .finally(() => { destinationsLoaded = true; if (stateSelect.value) renderDestinationChoices(); });
 });

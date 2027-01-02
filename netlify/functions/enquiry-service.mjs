@@ -7,8 +7,8 @@ const validISODate = value => {
   const date = new Date(`${value}T00:00:00.000Z`);
   return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 };
-const json = (data, status = 200) => new Response(JSON.stringify(data), {
-  status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
+  status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers }
 });
 const safeText = value => String(value || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
 
@@ -28,6 +28,7 @@ async function rateLimitExceeded(store, request) {
   const key = `enquiry-rate:${ipHash}`;
   const count = await store.incr(key);
   if (count === 1 && typeof store.expire === 'function') await store.expire(key, RATE_LIMIT_WINDOW_SECONDS);
+  else if (typeof store.ttl === 'function' && await store.ttl(key) === -1 && typeof store.expire === 'function') await store.expire(key, RATE_LIMIT_WINDOW_SECONDS);
   return count > RATE_LIMIT_MAX;
 }
 
@@ -93,12 +94,12 @@ async function notifyOwner(enquiry, reference, createdAt, env) {
   const results = {};
   const body = ownerWhatsAppMessage(enquiry, reference, createdAt);
 
-  for (const channel of wanted) {
+  await Promise.all(wanted.map(async channel => {
     try {
       if (channel === 'email') {
         if (!env.RESEND_API_KEY || !env.OWNER_EMAIL || !env.EMAIL_FROM) throw new Error('Email notification is not configured.');
         const response = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
+          method: 'POST', signal: AbortSignal.timeout(4000),
           headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ from: env.EMAIL_FROM, to: [env.OWNER_EMAIL], subject: `Travel enquiry ${reference}`, text: body })
         });
@@ -110,7 +111,7 @@ async function notifyOwner(enquiry, reference, createdAt, env) {
         }
         const phone = env.OWNER_WHATSAPP.replace(/[\s()+.-]/g, '');
         const response = await fetch(`https://graph.facebook.com/${apiVersion}/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
-          method: 'POST',
+          method: 'POST', signal: AbortSignal.timeout(4000),
           headers: { Authorization: `Bearer ${env.WHATSAPP_ACCESS_TOKEN}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({ messaging_product: 'whatsapp', to: phone, type: 'template', template: {
             name: env.WHATSAPP_TEMPLATE_NAME,
@@ -128,7 +129,7 @@ async function notifyOwner(enquiry, reference, createdAt, env) {
     } catch {
       results[channel] = 'failed';
     }
-  }
+  }));
   const sent = Object.values(results).filter(value => value === 'sent').length;
   const failed = Object.values(results).filter(value => value === 'failed').length;
   return {
@@ -154,7 +155,6 @@ export function createEnquiryHandler({ store, destinations, env = {}, now = () =
     const dateToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now());
     const { errors, enquiry } = validateEnquiry(input, destinations, dateToday);
     if (Object.keys(errors).length) return json({ error: 'Please correct the highlighted fields.', fields: errors }, 400);
-    if (await rateLimitExceeded(store, request)) return json({ error: 'Too many enquiries from this connection. Please try again in a few minutes or call us directly.' }, 429);
 
     const expiresAt = new Date(now().getTime() + RECORD_TTL_SECONDS * 1000).toISOString();
 
@@ -168,11 +168,18 @@ export function createEnquiryHandler({ store, destinations, env = {}, now = () =
       const existing = await store.getJSON(`enquiries/${reference}`);
       if (existing) return json({ reference, notificationStatus: existing.notificationStatus || 'not_sent', whatsappFallbackUrl: existing.whatsappFallbackUrl || null, duplicate: true });
     } else {
+      if (await rateLimitExceeded(store, request)) return json({ error: 'Too many enquiries from this connection. Please try again in a few minutes or call us directly.' }, 429, { 'Retry-After': String(RATE_LIMIT_WINDOW_SECONDS) });
       reference = `KTT-${dateToday.replaceAll('-', '')}-${uuid().slice(0, 8).toUpperCase()}`;
       const reservation = await store.setJSON(requestKey, {
         reference, phoneHash: createHash('sha256').update(enquiry.phone).digest('hex'), createdAt: now().toISOString(), expiresAt
       }, { onlyIfNew: true, ttlSeconds: RECORD_TTL_SECONDS });
-      if (!reservation.modified) return json({ error: 'Your enquiry is already being processed. Please retry in a moment.' }, 409);
+      if (!reservation.modified) {
+        const winner = await store.getJSON(requestKey);
+        if (winner && winner.phoneHash !== createHash('sha256').update(enquiry.phone).digest('hex')) return json({ error: 'This request token was already used. Refresh the page to retry.' }, 409);
+        const winnerRecord = winner ? await store.getJSON(`enquiries/${winner.reference}`) : null;
+        if (winnerRecord) return json({ reference: winner.reference, notificationStatus: winnerRecord.notificationStatus || 'pending', whatsappFallbackUrl: winnerRecord.whatsappFallbackUrl || null, duplicate: true });
+        return json({ error: 'Your enquiry is already being processed. Please retry in a moment.' }, 409, { 'Retry-After': '2' });
+      }
     }
 
     const createdAt = now().toISOString();
@@ -191,7 +198,7 @@ export function createEnquiryHandler({ store, destinations, env = {}, now = () =
       await store.setJSON(`notifications/${reference}`, { status: notification.status, results: notification.results, updatedAt: now().toISOString(), expiresAt }, { ttlSeconds: RECORD_TTL_SECONDS });
       await store.setJSON(`enquiries/${reference}`, { ...record, notificationStatus: notification.status, whatsappFallbackUrl: notification.whatsappFallbackUrl }, { ttlSeconds: RECORD_TTL_SECONDS });
     } catch {
-      console.error('Travel enquiry notification status could not be saved:', reference);
+      console.error(JSON.stringify({ level: 'error', event: 'enquiry_status_save_failed', reference }));
     }
     return json({ reference, notificationStatus: notification.status, whatsappFallbackUrl: notification.whatsappFallbackUrl });
   };
